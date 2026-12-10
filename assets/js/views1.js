@@ -349,7 +349,7 @@
         ${kpi({ label: '자동취소 예정', value: 2, suffix: '건', delta: '오늘 23:00', deltaType: 'down' })}
       </div>
       <section class="card">
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+        <div class="toolbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
           ${seg('paySeg', labels, segName)}
           <span style="flex:1"></span>
           <input class="input" style="max-width:220px;height:38px" placeholder="예약자·예약번호 검색" data-search />
@@ -726,7 +726,7 @@
         ${kpi({ label: '정산 금액', value: sum - fee, suffix: '원' })}
       </div>
       <section class="card">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <div class="toolbar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
           ${seg('reportSeg', ['정산자료', '수수료', '적립금·쿠폰', '통합자료', '쿠폰이용'], segName)}
           <span style="flex:1"></span>
           <select class="select" style="max-width:150px;height:38px"><option>2026년 12월</option><option>2026년 11월</option></select>

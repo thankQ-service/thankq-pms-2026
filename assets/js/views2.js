@@ -419,7 +419,7 @@
         ${kpi({ label: '이번 달 신규', value: 128, suffix: '명', delta: '지난달 +9%' })}
       </div>
       <section class="card">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <div class="toolbar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
           ${['전체', 'VIP', '블랙', '삭제'].map((s) => '<button class="chip ' + (s === segName ? 'active' : '') + '" data-act="set-seg" data-key="camperSeg" data-val="' + s + '">' + s + '</button>').join('')}
           <span style="flex:1"></span>
           <input class="input" style="max-width:220px;height:38px" placeholder="이름·닉네임·휴대폰" data-search>
@@ -494,7 +494,7 @@
           ${stats.map((s) => kpi({ label: s.label, value: s.v, suffix: s.label === '평균 별점' ? '점' : '건', decimals: s.dec || 0 })).join('')}
         </div>
         <section class="card">
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <div class="toolbar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
             <button class="chip active">미답변 우선</button><button class="chip">전체</button><button class="chip">답변완료</button>
             <span style="flex:1"></span><input class="input" style="max-width:200px;height:38px" placeholder="후기 검색" data-search>
           </div>
