@@ -408,4 +408,18 @@
     counts: { campers: 17121, reviews: 1063, unanswered: 194, res: 24367, done: 12093, cancelled: 11877 },
     fmt: { won, addDays }
   };
+
+  // 오늘 목록은 상태가 바뀌면 즉시 다시 계산되도록 getter로 제공
+  Object.defineProperty(window.DB, 'today', {
+    configurable: true,
+    get() {
+      const R = window.DB.reservations, T = TODAY;
+      return {
+        arrive: R.filter((r) => r.checkin === T && r.status !== '취소'),
+        leave: R.filter((r) => r.checkout === T && r.status !== '취소'),
+        pending: R.filter((r) => r.status === '입금대기'),
+        refund: R.filter((r) => r.status === '환불대기')
+      };
+    }
+  });
 })();
