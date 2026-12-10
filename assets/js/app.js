@@ -327,7 +327,9 @@ window.TQ = (function () {
     renderHead(def, cur);
     const view = $('#view');
     view.className = 'view';
-    view.innerHTML = (def.before || '') + (def.body || '');
+    const before = typeof def.before === 'function' ? def.before() : (def.before || '');
+    const bodyHtml = typeof def.body === 'function' ? def.body() : (def.body || '');
+    view.innerHTML = before + bodyHtml;
     void view.offsetWidth;
     view.classList.add('enter');
     if (def.mount) def.mount(view, cur);
