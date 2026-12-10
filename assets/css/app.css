@@ -660,7 +660,7 @@ button:focus-visible,a:focus-visible,.input:focus-visible,.select:focus-visible{
 .z-sub{font-size:.73rem;color:var(--muted);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .z-amt{font-weight:800;font-size:.84rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .z-empty{padding:12px 2px;color:var(--muted);font-size:.8rem;font-weight:600}
-.z-more{font-size:.76rem;font-weight:800;color:var(--orange-700);text-align:left;padding:4px 0 0}
+.z-more{font-size:.76rem;font-weight:800;color:var(--orange-700);text-align:left;padding:4px 0 0;margin-top:auto}
 .z-more:hover{text-decoration:underline}
 
 /* 후기 인라인 답변 */
@@ -688,9 +688,9 @@ button:focus-visible,a:focus-visible,.input:focus-visible,.select:focus-visible{
 .sum-title em{font-style:normal;color:var(--orange-700)}
 .sum-desc{font-size:.79rem;color:var(--muted);font-weight:600;margin-top:4px;line-height:1.5}
 .sum-stats{display:flex;gap:9px;flex:0 0 auto}
-.sum-stat{min-width:88px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 12px;text-align:center}
+.sum-stat{min-width:86px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 12px;text-align:center}
 .sum-stat .l{font-size:.67rem;font-weight:700;color:var(--muted);white-space:nowrap}
-.sum-stat .v{font-size:1.16rem;font-weight:800;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.15}
+.sum-stat .v{font-size:1.16rem;font-weight:800;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
 .sum-stat .v small{font-size:.68rem;font-weight:700;color:var(--muted);margin-left:1px}
 .sum-stat.hot{border-color:#FFD3B6;background:#FFF6EF}
 .sum-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -727,6 +727,6 @@ button:focus-visible,a:focus-visible,.input:focus-visible,.select:focus-visible{
   .sum-title{font-size:1rem}
   .sum-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}
   .sum-stat{min-width:0;padding:8px 6px}
-  .sum-stat .v{font-size:1.02rem}
+  .sum-stat .v{font-size:.98rem}
   .zrow{padding:8px 0}
 }

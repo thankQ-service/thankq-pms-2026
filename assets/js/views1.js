@@ -281,7 +281,7 @@
             <div class="zcard soft">
               <div class="z-head"><h3>상위 노출 점수</h3><span class="z-tag">12.09 23:00</span></div>
               ${gauge(DB.kpi.score, 1000)}
-              <button class="btn btn-ghost btn-sm btn-block" data-act="score-help">점수 올리기</button>
+              <button class="btn btn-ghost btn-sm btn-block" style="margin-top:auto" data-act="score-help">점수 올리기</button>
             </div>
             <div class="zcard soft">
               <div class="z-head"><h3>Q머니</h3><span class="z-tag" style="${DB.qmoney.balance < 0 ? 'color:#B42318;background:var(--danger-soft)' : ''}">${DB.qmoney.balance < 0 ? '충전 필요' : '정상'}</span></div>
