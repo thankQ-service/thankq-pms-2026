@@ -825,8 +825,9 @@
     T.render();
   };
   T.actions['bulk-pay-all'] = () => {
-    DB.today.pending.forEach((r) => { r.status = '예약완료'; r.paid = r.amount; });
-    T.closeDrawer(); T.toast(DB.today.pending.length + '건 입금확인 완료'); T.render();
+    const list = DB.today.pending.slice();
+    list.forEach((r) => { r.status = '예약완료'; r.paid = r.amount; });
+    T.closeDrawer(); T.toast(list.length + '건 입금확인 완료'); T.render();
   };
   T.actions['refund-confirm'] = (d) => {
     const r = DB.reservations.find((x) => x.id === d.id);
