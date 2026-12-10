@@ -39,7 +39,7 @@
           </div>
           <div class="divider"></div>
           <div class="card-head"><h2>시설 · 서비스</h2><span class="spacer"></span><span class="tiny muted">총 86개 항목</span></div>
-          ${groups.map((g) => `<div style="margin-bottom:12px"><div class="tiny" style="font-weight:800;color:var(--muted);margin-bottom:6px">${g.name} <span style="color:var(--muted-2)">${g.n}</span></div><div class="chips">${g.items.map((it) => '<button class="chip ' + (g.items.indexOf(it) < 6 ? 'active' : '') + '">' + it + '</button>').join('')}<button class="chip">+' + Math.max(0, g.n - g.items.length) + '</button></div></div>').join('')}
+          ${groups.map((g) => `<div style="margin-bottom:12px"><div class="tiny" style="font-weight:800;color:var(--muted);margin-bottom:6px">${g.name} <span style="color:var(--muted-2)">${g.n}</span></div><div class="chips">${g.items.map((it) => '<button class="chip ' + (g.items.indexOf(it) < 6 ? 'active' : '') + '">' + it + '</button>').join('')}<button class="chip">+' + Math.max(0, g.n - g.items.length) + '</button></div></div>`).join('')}
         </section>
 
         <div style="display:flex;flex-direction:column;gap:16px">
