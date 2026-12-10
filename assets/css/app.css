@@ -555,3 +555,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;line-height:1.55;fo
   .m-actions{display:flex;gap:8px}
   .m-actions .btn{flex:1;height:36px}
 }
+
+/* focus */
+button:focus{outline:none}
+button:focus-visible,a:focus-visible,.input:focus-visible,.select:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
