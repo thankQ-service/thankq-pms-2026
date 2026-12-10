@@ -132,6 +132,10 @@
             <div class="stat"><div class="sl">사용 금액</div><div class="sv">5,850원</div></div>
           </div>
           <div class="progress" style="margin-top:2px"><i style="width:18%"></i></div>
+          <div style="margin-top:4px">
+            <div class="list-row" style="padding:9px 2px"><div class="lr-main"><div class="lr-title" style="font-size:.82rem">Q머니 충전</div><div class="lr-sub">04.28</div></div><span class="lr-meta" style="color:var(--ok)">+50,000원</span></div>
+            <div class="list-row" style="padding:9px 2px"><div class="lr-main"><div class="lr-title" style="font-size:.82rem">관리자 문자 50건</div><div class="lr-sub">04.20</div></div><span class="lr-meta">−1,250원</span></div>
+          </div>
           <div style="display:flex;gap:8px;margin-top:auto">
             <button class="btn btn-primary btn-sm btn-block" data-act="charge-qmoney">충전</button>
             <button class="btn btn-ghost btn-sm btn-block" data-go="#/sales/qmoney">내역</button>
