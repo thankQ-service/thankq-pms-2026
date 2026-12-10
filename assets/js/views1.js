@@ -3,7 +3,7 @@
    ============================================================ */
 (function () {
   const T = window.TQ, DB = T.DB;
-  const { esc, num, wonS, dShort, badge, statusBadge, kpi, emptyBox } = T;
+  const { esc, num, wonS, dShort, dFull, badge, statusBadge, kpi, emptyBox } = T;
   const $ = T.$, $$ = T.$$;
   const SITES = DB.SITES;
   const openSites = SITES.filter((s) => !s.hidden);
