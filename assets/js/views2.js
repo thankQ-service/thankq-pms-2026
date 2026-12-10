@@ -11,6 +11,17 @@
      ⑫ 기본 · 판매자 정보
      ============================================================ */
   T.register('camp/info', {
+    summary: () => ({
+      kicker: '운영 · 기본 정보',
+      title: '고객에게 보이는 정보와 정산 계좌를 <em>이 화면에서 바로</em> 고치세요',
+      desc: '여기 정보가 고객 앱과 네이버·여기어때에 그대로 노출됩니다.',
+      stats: [
+        { label: '노출 채널', value: DB.channels.filter((c) => c.status === '연동중').length + '<small>/4</small>' },
+        { label: '정보 완성도', value: '92<small>%</small>', hot: true },
+        { label: '정산 계좌', value: '등록<small>됨</small>' }
+      ],
+      actions: '<button class="btn btn-ghost btn-sm" data-act="save">저장</button><span class="sum-note">입력 후 저장 1번이면 반영</span>'
+    }),
     title: '기본 · 판매자 정보',
     sub: '고객에게 보이는 캠핑장 정보와 정산 받을 계좌.',
     actions: '<button class="btn btn-primary" data-act="save">저장</button>',
@@ -71,6 +82,17 @@
      ⑬ 사이트 · 시설
      ============================================================ */
   T.register('camp/site', {
+    summary: () => ({
+      kicker: '운영 · 사이트',
+      title: `사이트 <em>${SITES.filter((s) => !s.hidden).length}종 · ${SITES.filter((s) => !s.hidden).reduce((a, s) => a + s.rooms, 0)}방</em> — 방 수를 바꾸면 달력·요금에 바로 반영됩니다`,
+      desc: '비공개 객실과 부대시설도 여기서 함께 관리합니다.',
+      stats: [
+        { label: '판매 사이트', value: SITES.filter((s) => !s.hidden).length + '<small>종</small>' },
+        { label: '전체 방', value: SITES.reduce((a, s) => a + s.rooms, 0) + '<small>방</small>', hot: true },
+        { label: '비공개', value: SITES.filter((s) => s.hidden).length + '<small>개</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="site-add">사이트 등록</button>'
+    }),
     title: '사이트 · 시설',
     sub: '객실(사이트)과 부대시설, 비공개 객실을 관리해요.',
     actions: '<button class="btn btn-ghost" data-act="site-add">+ 사이트 등록</button>',
@@ -127,6 +149,17 @@
      ⑭ 사진 · 영상
      ============================================================ */
   T.register('camp/media', {
+    summary: () => ({
+      kicker: '운영 · 사진',
+      title: '첫 사진이 대표사진입니다 — <em>앞으로</em> 한 번 누르면 순서가 바뀝니다',
+      desc: '사진 순서만 바꿔도 예약 전환율이 달라집니다.',
+      stats: [
+        { label: '등록 사진', value: '12<small>장</small>' },
+        { label: '대표사진', value: '1<small>장</small>', hot: true },
+        { label: '영상', value: '2<small>개</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="photo-add">사진 추가</button><button class="btn btn-ghost btn-sm" data-act="video-add">영상 추가</button>'
+    }),
     title: '사진 · 영상',
     sub: '첫 화면을 바꾸면 예약률이 달라져요.',
     actions: '<button class="btn btn-ghost" data-act="video-add">+ 영상</button><button class="btn btn-primary" data-act="photo-add">+ 사진</button>',
@@ -166,6 +199,17 @@
      ⑮ 요금
      ============================================================ */
   T.register('camp/price', {
+    summary: () => ({
+      kicker: '운영 · 요금',
+      title: '요금은 <em>입력 즉시</em> 저장됩니다 — 저장 버튼을 찾아 누를 필요가 없어요',
+      desc: '지금 예약된 건은 그대로이고, 새 예약부터 바뀐 요금이 적용됩니다.',
+      stats: [
+        { label: '판매 사이트', value: SITES.filter((s) => !s.hidden).length + '<small>종</small>' },
+        { label: '옵션 상품', value: DB.options.length + '<small>개</small>' },
+        { label: '수정 반영', value: '즉시', hot: true }
+      ],
+      actions: '<button class="btn btn-ghost btn-sm" data-act="save">전체 저장</button><span class="sum-note">칸을 고치면 자동 저장</span>'
+    }),
     title: '요금',
     sub: '이용·인원·옵션·반려동물·할인까지 한 곳에서.',
     actions: '<button class="btn btn-primary" data-act="save">요금 저장</button>',
@@ -252,16 +296,26 @@
       return segHtml + `<section class="card"><div class="card-head"><h2>이용 요금</h2><span class="spacer"></span><span class="badge warn">수정 즉시 반영</span></div>
         <div class="table-wrap"><table class="tbl"><thead><tr><th>사이트</th><th class="right">주말 1박</th><th class="right">주말 연박</th><th class="right">평일 1박</th><th class="right">평일 연박</th><th>연박 할인</th></tr></thead><tbody>
         ${SITES.map((s) => `<tr><td class="strong">${s.name}<div class="tiny muted">${s.type} · ${s.rooms}방</div></td>
-          <td class="right"><input class="input" style="height:34px;text-align:right;max-width:110px;margin-left:auto" value="${num(s.fee.we)}"></td>
-          <td class="right"><input class="input" style="height:34px;text-align:right;max-width:110px;margin-left:auto" value="${num(s.fee.we2)}"></td>
-          <td class="right"><input class="input" style="height:34px;text-align:right;max-width:110px;margin-left:auto" value="${num(s.fee.wd)}"></td>
-          <td class="right"><input class="input" style="height:34px;text-align:right;max-width:110px;margin-left:auto" value="${num(s.fee.wd2)}"></td>
+          <td class="right"><input class="input price-cell" data-price="${s.id}" data-k="we" style="height:34px;text-align:right;max-width:110px;margin-left:auto" value="${num(s.fee.we)}"></td>
+          <td class="right"><input class="input price-cell" data-price="${s.id}" data-k="we2" style="height:34px;text-align:right;max-width:110px;margin-left:auto" value="${num(s.fee.we2)}"></td>
+          <td class="right"><input class="input price-cell" data-price="${s.id}" data-k="wd" style="height:34px;text-align:right;max-width:110px;margin-left:auto" value="${num(s.fee.wd)}"></td>
+          <td class="right"><input class="input price-cell" data-price="${s.id}" data-k="wd2" style="height:34px;text-align:right;max-width:110px;margin-left:auto" value="${num(s.fee.wd2)}"></td>
           <td><label class="switch sm"><input type="checkbox" checked><span class="track"></span></label></td></tr>`).join('')}
         </tbody></table></div>
-        <div class="hint-line" style="margin-top:12px">연박 요금은 2박 이상일 때 1박당 요금입니다. 성수기·임시요금이 있으면 그 요금이 우선합니다.</div>
+        <div class="hint-line" style="margin-top:12px">연박 요금은 2박 이상일 때 1박당 요금입니다. 성수기·임시요금이 있으면 그 요금이 우선합니다. <b style="margin-left:4px">칸을 고치면 자동 저장됩니다.</b></div>
       </section>`;
     },
     mount() { }
+  });
+  /* 요금 셀 즉시 저장 (저장 버튼 없이 1탭) */
+  document.addEventListener('change', (e) => {
+    const el = e.target.closest && e.target.closest('[data-price]');
+    if (!el) return;
+    const s = DB.siteOf(el.getAttribute('data-price'));
+    const v = parseInt(String(el.value).replace(/[^0-9]/g, ''), 10) || 0;
+    s.fee[el.getAttribute('data-k')] = v;
+    el.value = num(v);
+    T.toast(s.name + ' 요금을 ' + wonS(v) + '(으)로 저장했습니다.');
   });
   T.actions['option-add'] = () => T.openDrawer({ kicker: '옵션', title: '옵션 등록', body: '<div class="form-grid"><div class="field"><label>옵션명</label><input class="input" placeholder="예: 바비큐 그릴 대여"></div><div class="field"><label>이용료</label><input class="input" placeholder="15000"></div><div class="field"><label>최소 수량</label><input class="input" value="1"></div><div class="field"><label>최대 수량</label><input class="input" value="2"></div></div><button class="btn btn-primary btn-block btn-lg" style="margin-top:14px" data-act="save">등록</button>', foot: '<button class="btn btn-ghost" data-act="drawer-close">닫기</button>' });
 
@@ -269,6 +323,17 @@
      ⑯ 예약 · 휴장 · 권한
      ============================================================ */
   T.register('camp/config', {
+    summary: () => ({
+      kicker: '운영 · 설정',
+      title: `예약 규칙 · 휴일 ${DB.holidays.length}일 · 권한 ${DB.staff.length}명을 <em>한 화면</em>에서`,
+      desc: '흩어져 있던 5개 설정 화면을 모았습니다. 자주 바꾸는 건 예약 규칙과 휴일뿐이에요.',
+      stats: [
+        { label: '휴일', value: DB.holidays.length + '<small>일</small>' },
+        { label: '매니저', value: DB.staff.length + '<small>명</small>' },
+        { label: '예약 오픈', value: '매월 10<small>일</small>', hot: true }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="save">전체 저장</button><button class="btn btn-ghost btn-sm" data-go="#/guide">설정 가이드</button>'
+    }),
     title: '예약 · 휴장 · 권한',
     sub: '설정이 흩어져 있던 5개 화면을 한 곳에 모았어요.',
     actions: '<button class="btn btn-ghost" data-go="#/guide">설정 가이드</button><button class="btn btn-primary" data-act="save">전체 저장</button>',
@@ -354,6 +419,17 @@
      ⑰ 외부 채널
      ============================================================ */
   T.register('camp/channel', {
+    summary: () => ({
+      kicker: '운영 · 채널',
+      title: `연동 <em>${DB.channels.filter((c) => c.status === '연동중').length}/4</em> — 연결하면 그 채널 예약이 이 달력에 자동으로 들어옵니다`,
+      desc: '수수료 7% · 연동 후 24시간 안에 첫 예약이 들어오는 경우가 많아요.',
+      stats: [
+        { label: '연동 중', value: DB.channels.filter((c) => c.status === '연동중').length + '<small>/4</small>', hot: true },
+        { label: '노출 사이트', value: '5<small>곳</small>' },
+        { label: '수수료', value: '7<small>%</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="channel-sync-all">전체 동기화</button>'
+    }),
     title: '외부 채널',
     sub: '네이버·이지웰·여기어때·베네피아 예약을 한 번에 연결.',
     actions: '<button class="btn btn-primary" data-act="channel-sync-all">전체 동기화</button>',
@@ -401,6 +477,17 @@
      ⑱ 캠퍼
      ============================================================ */
   T.register('crm/camper', {
+    summary: () => ({
+      kicker: '고객 · 캠퍼',
+      title: `캠퍼 <em>${num(DB.counts.campers)}명</em> — VIP·블랙을 알아보고 다시 오게 만드세요`,
+      desc: '분류를 바꾸면 예약 화면에서 바로 구분됩니다.',
+      stats: [
+        { label: '전체 캠퍼', value: num(DB.counts.campers) + '<small>명</small>' },
+        { label: 'VIP·블랙', value: DB.CAMPERS.filter((c) => c.grp !== '일반').length + '<small>명</small>', hot: true },
+        { label: '이번 달 신규', value: '42<small>명</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="camper-add">캠퍼 등록</button><button class="btn btn-ghost btn-sm" data-act="camper-group">고객분류</button>'
+    }),
     title: '캠퍼',
     sub: '다시 오는 고객을 알아보고 VIP로 키워요.',
     actions: '<button class="btn btn-ghost" data-act="camper-group">고객분류</button><button class="btn btn-primary" data-act="camper-add">+ 캠퍼 등록</button>',
@@ -463,6 +550,17 @@
      ⑲ 소식 · 후기
      ============================================================ */
   T.register('crm/story', {
+    summary: () => ({
+      kicker: '고객 · 소식·후기',
+      title: `미답변 후기 <em>${num(DB.counts.unanswered)}건</em> — 답변 문구를 고르고 [바로 등록]이면 끝납니다`,
+      desc: '페이지를 옮기지 않고 목록에서 바로 답변할 수 있어요.',
+      stats: [
+        { label: '미답변', value: num(DB.counts.unanswered) + '<small>건</small>', hot: true },
+        { label: '평균 별점', value: '4.7<small>점</small>' },
+        { label: '노출 공지', value: DB.notices.filter((n) => n.on).length + '<small>건</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="notice-add">소식 등록</button><span class="sum-note">후기 카드에서 바로 답변</span>'
+    }),
     title: '소식 · 후기',
     sub: '후기 답변이 재방문을 만듭니다.',
     actions: '<button class="btn btn-primary" data-act="notice-add">+ 소식 등록</button>',
@@ -507,8 +605,12 @@
                 <span style="margin-left:auto">${v.answered ? badge('답변완료', 'ok') : badge('미답변', 'wait')}</span>
               </div>
               <p style="margin-top:8px;font-size:.86rem;color:var(--ink-2);font-weight:500">${esc(v.text)}</p>
-              <div style="display:flex;gap:8px;margin-top:10px">
-                <button class="btn btn-soft btn-sm" data-act="open-review" data-id="${v.id}">${v.answered ? '답변 보기' : '답변 달기'}</button>
+              ${v.answered
+                ? (v.reply ? '<div class="reply-box">' + esc(v.reply) + '</div>' : '')
+                : `<div class="reply-chips">${T.REPLY_OPTS.map((o) => { const pick = (T.state.replyPick || {})[v.id] || T.REPLY_OPTS[0].t; return '<button class="reply-chip ' + (pick === o.t ? 'on' : '') + '" data-act="reply-pick" data-id="' + v.id + '" data-text="' + esc(o.t) + '">' + o.k + '</button>'; }).join('')}</div>
+              <div class="reply-foot"><button class="btn btn-primary btn-sm" data-act="reply-quick" data-id="${v.id}">바로 등록</button><span class="hint">페이지 이동 없이 답변</span></div>`}
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost btn-sm" data-act="open-review" data-id="${v.id}">${v.answered ? '답변 보기' : '직접 쓰기'}</button>
                 <button class="btn btn-ghost btn-sm" data-act="save">노출</button>
               </div>
             </div>`).join('')}
@@ -540,12 +642,35 @@
     if (v) { v.answered = true; v.reply = text; }
     T.closeDrawer(); T.toast('답변을 등록했습니다.'); T.render();
   };
+  T.actions['notice-open'] = (d) => {
+    const n = DB.notices.find((x) => x.id === d.id) || DB.notices[0];
+    T.openDrawer({
+      kicker: '캠지기 공지 · ' + n.tag, title: n.title,
+      body: `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${n.urgent ? badge('중요', 'danger') : badge(n.tag, 'off')}<span class="tiny muted">${dFull(n.date)} · 조회 ${num(n.views)}</span></div>
+        <div class="hint-line info" style="margin-top:4px">${esc(n.summary)}</div>
+        <div class="divider"></div>
+        <div class="notice-doc">${n.body.map((p, i) => '<p' + (i === 0 ? ' class="lead"' : '') + '>' + esc(p) + '</p>').join('')}</div>
+        ${n.urgent ? '<div class="hint-line warn">12월 31일까지 제출하지 않으면 2027년 예약 오픈이 제한될 수 있습니다.</div>' : ''}`,
+      foot: '<button class="btn btn-ghost" data-act="drawer-close">닫기</button><button class="btn btn-primary" data-go="#/crm/story">소식 관리</button>'
+    });
+  };
   T.actions['notice-add'] = () => T.openDrawer({ kicker: '소식', title: '업체소식 등록', body: '<div class="field"><label>제목</label><input class="input"></div><div class="field" style="margin-top:10px"><label>내용</label><textarea class="input" rows="6"></textarea></div><label class="check" style="margin-top:10px"><input type="checkbox" checked> 바로 노출</label>', foot: '<button class="btn btn-ghost" data-act="drawer-close">닫기</button><button class="btn btn-primary" data-act="save">등록</button>' });
 
   /* ============================================================
      ⑳ 쿠폰 · 광고 · 기획전
      ============================================================ */
   T.register('crm/promo', {
+    summary: () => ({
+      kicker: '고객 · 빈 방 채우기',
+      title: `진행 중 쿠폰 <em>${DB.coupons.filter((c) => c.status === '진행중').length}건</em> — 목표를 고르면 맞는 쿠폰을 바로 발행합니다`,
+      desc: '마감임박 쿠폰은 이번 주 빈 방을 채우는 데 가장 효과가 큽니다.',
+      stats: [
+        { label: '진행 쿠폰', value: DB.coupons.filter((c) => c.status === '진행중').length + '<small>건</small>', hot: true },
+        { label: '모집 기획전', value: DB.colls.length + '<small>건</small>' },
+        { label: '노출 테마', value: DB.themes.filter((t) => t.on).length + '<small>개</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="coupon-add">쿠폰 발행</button>'
+    }),
     title: '쿠폰 · 광고 · 기획전',
     sub: '빈 방을 채우는 가장 빠른 방법.',
     actions: '<button class="btn btn-primary" data-act="coupon-add">+ 쿠폰 발행</button>',
@@ -620,6 +745,17 @@
      ㉑ 문자
      ============================================================ */
   T.register('crm/sms', {
+    summary: () => ({
+      kicker: '고객 · 문자',
+      title: '템플릿은 <em>[바로 발송]</em> 한 번이면 나갑니다 — 받는 사람을 다시 고르지 않아도 됩니다',
+      desc: '예약 관련 자동 문자는 무료, 고객 안내 문자는 건당 25원입니다.',
+      stats: [
+        { label: '이번 달 발송', value: '234<small>건</small>' },
+        { label: '유료 사용', value: wonS(DB.smsLog.reduce((a, l) => a + l.cost, 0)), hot: true },
+        { label: '자동 문자', value: DB.smsTemplates.filter((s) => s.auto).length + '<small>개 무료</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="open-sms">문자 보내기</button>'
+    }),
     title: '문자',
     sub: '예약·안내 문자를模板으로 빠르게.',
     actions: '<button class="btn btn-primary" data-act="open-sms">+ 문자 보내기</button>',
@@ -632,7 +768,7 @@
         return segHtml + `<section class="card">
           <div class="card-head"><h2>자동 발송 설정</h2><span class="spacer"></span><span class="badge ok">예약 문자 무료</span></div>
           <div class="table-wrap"><table class="tbl"><thead><tr><th>문자</th><th>발송 시점</th><th class="right">단가</th><th>사용</th><th></th></tr></thead><tbody>
-            ${DB.smsTemplates.map((s) => `<tr><td class="strong">${esc(s.name)}<div class="tiny muted">${s.group}</div></td><td class="muted">${esc(s.when || '자동')}</td><td class="right">${s.free ? '무료' : wonS(s.price)}</td><td><label class="switch sm"><input type="checkbox" ${s.on ? 'checked' : ''} data-act="toggle-save"><span class="track"></span></label></td><td class="right"><button class="btn btn-ghost btn-sm" data-act="sms-preview" data-id="${s.id}">문자예시</button></td></tr>`).join('')}
+            ${DB.smsTemplates.map((s) => `<tr><td class="strong">${esc(s.name)}<div class="tiny muted">${s.group}</div></td><td class="muted">${esc(s.when || '자동')}</td><td class="right">${s.free ? '무료' : wonS(s.price)}</td><td><label class="switch sm"><input type="checkbox" ${s.on ? 'checked' : ''} data-act="toggle-save"><span class="track"></span></label></td><td class="right"><div class="row-actions"><button class="btn btn-ghost btn-sm" data-act="sms-preview" data-id="${s.id}">문자예시</button><button class="btn btn-soft btn-sm" data-act="sms-quick" data-id="${s.id}">바로 발송</button></div></td></tr>`).join('')}
           </tbody></table></div>
           <div class="hint-line" style="margin-top:12px">문자 발신번호는 031-8078-8022로 통합 발송됩니다.</div>
         </section>`;
@@ -673,6 +809,15 @@
     },
     mount() { }
   });
+  T.actions['sms-quick'] = (d) => {
+    const s = DB.smsTemplates.find((x) => x.id === d.id);
+    if (!s) return;
+    const n = DB.today.arrive.length || 1;
+    const cost = s.free ? 0 : s.price * n;
+    DB.smsLog.unshift({ id: 'L' + Date.now(), at: DB.TODAY + ' 15:00', text: s.text.slice(0, 60), to: '오늘 입실 ' + n + '팀', phone: '-', kind: s.bytes > 90 ? '장문' : 'SMS', result: '1000', cost });
+    DB.qmoney.balance -= cost;
+    T.toast('"' + s.name + '" 문자를 오늘 입실 ' + n + '팀에게 보냈습니다.' + (cost ? ' (' + wonS(cost) + ' 차감)' : ' (무료)'));
+  };
   T.actions['sms-preview'] = (d) => {
     const s = DB.smsTemplates.find((x) => x.id === d.id);
     T.openDrawer({ kicker: '문자 예시', title: s.name, body: '<div style="background:#F2F4F7;border-radius:16px;padding:14px;font-size:.85rem;line-height:1.7;white-space:pre-wrap">' + esc(s.text) + '</div><div class="tiny muted" style="margin-top:10px">' + s.bytes + ' Byte · ' + (s.free ? '무료' : wonS(s.price)) + '</div>', foot: '<button class="btn btn-ghost" data-act="drawer-close">닫기</button><button class="btn btn-primary" data-act="save">수정</button>' });

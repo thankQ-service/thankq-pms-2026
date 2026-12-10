@@ -63,125 +63,273 @@
   /* ============================================================
      ① 오늘 · 홈
      ============================================================ */
+  /* ============================================================
+     ① 오늘 · 홈 — 카드뉴스 구도 + 제로클릭 인라인
+     ============================================================ */
+  const REPLY_OPTS = [
+    { k: '정중한 감사', t: '방문해 주셔서 감사합니다. 다음에도 편안히 쉬실 수 있도록 준비하겠습니다.' },
+    { k: '다음 방문 약속', t: '소중한 후기 감사합니다. 다음 방문 때 더 좋은 모습으로 맞이하겠습니다.' },
+    { k: '불편 사과', t: '불편을 드려 죄송합니다. 말씀해 주신 부분은 바로 점검하겠습니다.' }
+  ];
+  T.REPLY_OPTS = REPLY_OPTS;
+  T.replyBlock = function (v) {
+    const picked = (T.state.replyPick || {})[v.id] || REPLY_OPTS[0].t;
+    return `<div class="rev">
+      <div class="rev-top">
+        <span class="stars">${'★'.repeat(v.rating)}</span>
+        <b class="rev-name">${esc(v.name)}</b>
+        <span class="tiny muted">${esc(v.site)} · ${dShort(v.date)}</span>
+        ${v.answered ? '<span style="margin-left:auto">' + badge('답변완료', 'ok') + '</span>' : ''}
+      </div>
+      <p class="rev-text">${esc(v.text)}</p>
+      ${v.answered
+        ? '<div class="reply-box">' + esc(v.reply) + '</div>'
+        : `<div class="reply-chips">${REPLY_OPTS.map((o) => '<button class="reply-chip ' + (picked === o.t ? 'on' : '') + '" data-act="reply-pick" data-id="' + v.id + '" data-text="' + esc(o.t) + '">' + o.k + '</button>').join('')}</div>
+      <div class="reply-box" data-reply-preview="${v.id}">답변 미리보기 · <b>${esc(picked)}</b></div>
+      <div class="reply-foot">
+        <button class="btn btn-primary btn-sm" data-act="reply-quick" data-id="${v.id}">바로 등록</button>
+        <span class="hint">페이지 이동 없이 바로 등록</span>
+      </div>`}
+    </div>`;
+  };
+
+  function zName(name) { return esc(name).slice(0, 3); }
+  function siteChip(name) { return esc(name.replace('사이트', 'S').replace('카라반', 'C')); }
+
   T.register('home', {
     title: '오늘',
     sub: '2026년 12월 10일 목요일 · 자라섬캠핑장',
     actions: '<button class="btn btn-ghost" data-go="#/guide">사용 가이드</button><button class="btn btn-primary" data-act="open-block-add">+ 방막 등록</button>',
-    tip: '오늘 카드에서 입금확인·후기 답변을 바로 끝낼 수 있어요. 방막은 달력에서 누르면 바로 설정됩니다.',
+    tip: '오늘 카드에서 입금확인·입실처리·후기 답변을 페이지 이동 없이 바로 끝낼 수 있어요.',
     body() {
       const t = DB.today;
-      const tasks = [
-        { k: 'arrive', icon: '🏕', label: '오늘 입실', n: t.arrive.length, sub: '14:00 이후' },
-        { k: 'leave', icon: '👋', label: '오늘 퇴실', n: t.leave.length, sub: '12:00 이전' },
-        { k: 'pending', icon: '💳', label: '입금 대기', n: t.pending.length, sub: '마감 전 확인' },
-        { k: 'refund', icon: '↩', label: '환불 대기', n: t.refund.length, sub: '계좌 이체' },
-        { k: 'review', icon: '💬', label: '미답변 후기', n: DB.counts.unanswered, sub: '최근 3개월' }
+      const arrive = t.arrive, pending = t.pending, refund = t.refund, leave = t.leave;
+      const arrived = arrive.filter((r) => r.status === '입실').length;
+      const left = arrive.length - arrived;
+      const pendingAmt = pending.reduce((a, r) => a + r.amount, 0);
+      const unanswered = DB.reviews.filter((v) => !v.answered).sort((a, b) => b.date.localeCompare(a.date));
+      const uaTotal = DB.counts.unanswered;
+      const live = DB.notices.filter((n) => n.on);
+      const hero = live.find((n) => n.urgent) || live[0];
+      const side = live.filter((n) => n.id !== hero.id).slice(0, 3);
+
+      const steps = [
+        {
+          n: 1, title: '입실 확인', count: left, unit: '팀', total: arrive.length,
+          desc: left ? '도착한 손님을 명단에서 바로 입실 처리하세요.' : '오늘 입실 ' + arrive.length + '팀 모두 확인됐어요.',
+          btn: left ? '<button class="btn btn-primary btn-sm fs-btn" data-act="scroll-to" data-target="#z-arrive">명단 보기</button>' : '<span class="badge ok" style="margin-top:2px">확인 완료</span>',
+          done: !left
+        },
+        {
+          n: 2, title: '입금 확인', count: pending.length, unit: '건', total: pendingAmt,
+          desc: pending.length ? '입금 대기 ' + wonS(pendingAmt) + '을 한 번에 정리하세요.' : '입금 대기 없이 깔끔합니다.',
+          btn: pending.length ? '<button class="btn btn-primary btn-sm fs-btn" data-act="bulk-pay-all">한 번에 확인</button>' : '<span class="badge ok" style="margin-top:2px">모두 완료</span>',
+          done: !pending.length
+        },
+        {
+          n: 3, title: '환불 · 방막', count: refund.length, unit: '건', total: DB.blocks.filter((b) => b.date <= DB.TODAY && DB.fmt.addDays(b.date, b.nights) > DB.TODAY).length,
+          desc: refund.length ? '환불 대기 ' + refund.length + '건 · 오늘 방막 ' + DB.blocks.filter((b) => b.date === DB.TODAY).length + '건' : '오늘 환불 대기는 없어요.',
+          btn: '<button class="btn btn-ghost btn-sm fs-btn" data-act="scroll-to" data-target="#z-money">' + (refund.length ? '환불 처리' : '상태 보기') + '</button>',
+          done: !refund.length
+        },
+        {
+          n: 4, title: '후기 답변', count: uaTotal, unit: '건', total: 0,
+          desc: '한 줄만 골라도 답변이 올라가요. 지금 2건부터.',
+          btn: '<button class="btn btn-ghost btn-sm fs-btn" data-act="scroll-to" data-target="#z-review">바로 쓰기</button>',
+          done: !unanswered.length
+        }
       ];
-      return `<div class="bento stagger">
-        <section class="span-8 card" style="background:linear-gradient(150deg,#0F1729,#1C2A46 55%,#22314F);color:#fff;border:0">
-          <div class="card-head" style="margin-bottom:10px">
-            <h2 style="color:#fff">오늘 처리할 일</h2>
-            <span class="spacer"></span>
-            <span class="badge" style="background:rgba(255,255,255,.12);color:#fff">5건 · 3분이면 끝</span>
+
+      return `<div class="cn">
+        <section class="notice-hero">
+          <div class="nh-top">
+            <span class="nh-label">${hero.urgent ? '긴급' : '공지'}</span>
+            <span class="nh-kicker">캠지기 공지사항</span>
+            <span class="nh-meta">노출 중 ${live.length}건 · 중요 ${live.filter((n) => n.urgent).length}건</span>
           </div>
-          <div class="task-grid">
-            ${tasks.map((x) => `<button data-act="today-task" data-k="${x.k}" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px 12px;text-align:left;color:#fff;transition:.2s" onmouseover="this.style.background='rgba(255,107,0,.22)'" onmouseout="this.style.background='rgba(255,255,255,.07)'">
-              <div style="font-size:1.05rem">${x.icon}</div>
-              <div style="font-size:1.5rem;font-weight:800;letter-spacing:-.03em;margin-top:6px" class="num">${x.n}</div>
-              <div style="font-size:.78rem;font-weight:700;margin-top:2px">${x.label}</div>
-              <div style="font-size:.66rem;color:#9FB0CC;font-weight:600">${x.sub}</div>
+          <h2 class="nh-title">${esc(hero.title)}</h2>
+          <p class="nh-sum">${esc(hero.summary)}</p>
+          <div class="nh-actions">
+            <button class="btn btn-primary btn-sm" data-act="notice-open" data-id="${hero.id}">공지 자세히 보기</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.12);color:#fff" data-go="#/crm/story">공지 전체</button>
+          </div>
+          <div class="nh-grid">
+            ${side.map((n) => `<button class="nh-item" data-act="notice-open" data-id="${n.id}">
+              <span class="t">${esc(n.title)}</span>
+              <span class="s">${esc(n.summary)}</span>
+              <span class="d">${n.tag} · ${dFull(n.date).slice(5)}</span>
             </button>`).join('')}
           </div>
-          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-            <button class="btn btn-primary btn-sm" data-act="today-task" data-k="pending">입금 한번에 확인</button>
-            <button class="btn btn-sm" style="background:rgba(255,255,255,.12);color:#fff" data-go="#/res/pay">예약 관리</button>
-            <button class="btn btn-sm" style="background:rgba(255,255,255,.12);color:#fff" data-go="#/crm/story">후기 답변</button>
+        </section>
+
+        <section class="cn-block">
+          <div class="cn-head">
+            <span class="cn-idx">01</span>
+            <div class="cn-tt">
+              <h2 class="cn-title">오늘은 이 순서로 끝내세요</h2>
+              <p class="cn-desc">입실 확인 → 입금 확인 → 환불·방막 → 후기 답변. 버튼을 누르면 아래에서 바로 처리됩니다.</p>
+            </div>
+            <span class="spacer"></span>
+            <span class="badge orange">5분</span>
+          </div>
+          <div class="flow">
+            ${steps.map((s) => `<div class="flow-step ${s.done ? 'done' : 'todo'}">
+              <div class="fs-top"><span class="fs-num">STEP ${s.n}</span><span class="fs-count">${s.count}<small>${s.unit}</small></span></div>
+              <div class="fs-title">${s.title}</div>
+              <div class="fs-desc">${s.desc}</div>
+              ${s.btn}
+            </div>`).join('')}
+          </div>
+
+          <div class="zgrid">
+            <div class="zcard" id="z-arrive">
+              <div class="z-head">
+                <h3>오늘 입실 명단</h3>
+                <span class="z-tag">${arrived}/${arrive.length} 완료</span>
+                <button class="link-btn z-link" data-go="#/res/checkin">입실 관리</button>
+              </div>
+              <div class="z-rows">
+                ${arrive.length ? arrive.slice(0, 4).map((r) => `<div class="zrow">
+                  <div class="z-avatar">${siteChip(r.siteName)}</div>
+                  <div class="z-main">
+                    <div class="z-name">${esc(r.name)}${r.memo ? ' <span class="tiny muted">· ' + esc(r.memo) + '</span>' : ''}</div>
+                    <div class="z-sub">${r.people}인 · 차량 ${r.car}대 · ${esc(r.room)}</div>
+                  </div>
+                  <div class="z-amt">${wonS(r.amount)}</div>
+                  ${r.status === '입실'
+                    ? '<span class="badge ok">입실완료</span>'
+                    : '<button class="btn btn-soft btn-sm" data-act="checkin-quick" data-id="' + r.id + '">입실완료</button>'}
+                </div>`).join('') : '<div class="z-empty">오늘 입실 예정이 없습니다.</div>'}
+              </div>
+              <div class="z-sub" style="margin-top:2px">오늘 퇴실 ${leave.length}팀 · 12:00 이전 퇴실 확인</div>
+              ${arrive.length > 4 ? '<button class="z-more" data-go="#/res/checkin">남은 ' + (arrive.length - 4) + '팀 보기 →</button>' : ''}
+            </div>
+
+            <div class="zcard warn" id="z-money">
+              <div class="z-head">
+                <h3>돈 확인</h3>
+                <span class="z-tag">입금 ${pending.length} · 환불 ${refund.length}</span>
+                ${pending.length ? '<button class="btn btn-primary btn-sm" style="margin-left:auto" data-act="bulk-pay-all">전체 한 번에 확인</button>' : ''}
+              </div>
+              <div class="z-rows">
+                ${pending.length ? pending.slice(0, 3).map((r) => `<div class="zrow">
+                  <div class="z-avatar blue">${siteChip(r.siteName)}</div>
+                  <div class="z-main">
+                    <div class="z-name">${esc(r.name)}</div>
+                    <div class="z-sub">${dShort(r.checkin)} 입실 · ${r.people}인 · ${esc(r.channel)}</div>
+                  </div>
+                  <div class="z-amt">${wonS(r.amount)}</div>
+                  <button class="btn btn-soft btn-sm" data-act="pay-confirm" data-id="${r.id}">입금확인</button>
+                </div>`).join('') : '<div class="z-empty">입금 대기 건이 없습니다.</div>'}
+                ${refund.length ? refund.slice(0, 2).map((r) => `<div class="zrow">
+                  <div class="z-avatar">↩</div>
+                  <div class="z-main">
+                    <div class="z-name">${esc(r.name)}</div>
+                    <div class="z-sub">환불 대기 · ${esc(r.siteName)}</div>
+                  </div>
+                  <div class="z-amt">${wonS(r.paid || r.amount)}</div>
+                  <button class="btn btn-ghost btn-sm" data-act="refund-confirm" data-id="${r.id}">환불완료</button>
+                </div>`).join('') : ''}
+              </div>
+              <button class="z-more" data-go="#/res/pay">입금·환불 전체 보기 →</button>
+            </div>
+          </div>
+
+          <div id="z-review">
+            <div class="z-head" style="margin-bottom:8px">
+              <h3>미답변 후기</h3>
+              <span class="z-tag">${num(uaTotal)}건</span>
+              <button class="link-btn z-link" data-go="#/crm/story">전체 보기</button>
+            </div>
+            <div class="zgrid" style="grid-template-columns:1fr 1fr">
+              ${unanswered.slice(0, 2).map((v) => T.replyBlock(v)).join('') || '<div class="z-empty">답변할 후기가 없습니다.</div>'}
+            </div>
           </div>
         </section>
 
-        <section class="span-4 card" style="display:flex;flex-direction:column">
-          <div class="card-head"><h2>상위 노출 점수</h2><span class="spacer"></span><span class="badge info">12.09 23:00 기준</span></div>
-          ${gauge(DB.kpi.score, 1000)}
-          <div style="display:flex;gap:8px;margin-top:auto">
-            <button class="btn btn-ghost btn-sm btn-block" data-act="score-help">점수 올리기</button>
-          </div>
-        </section>
-
-        <div class="span-12 kpi-grid">
-          ${kpi({ label: '오늘 방문', value: 18, suffix: '팀', delta: '지난주 +12%', spark: '0,26 12,20 24,23 36,14 48,16 60,8 72,10' })}
-          ${kpi({ label: '이번 주 예약', value: 83, suffix: '건', delta: '전주 +6건', spark: '0,24 12,22 24,18 36,20 48,12 60,14 72,6' })}
-          ${kpi({ label: '이번 달 매출', value: 8028900, suffix: '원', delta: '전월 +4.8%', spark: '0,28 12,24 24,26 36,18 48,16 60,10 72,12' })}
-          ${kpi({ label: '조회 → 예약 전환', value: 0.7, decimals: 1, suffix: '%', delta: '상위 22%', spark: '0,22 12,26 24,20 36,22 48,14 60,16 72,9' })}
-        </div>
-
-        <section class="span-8 card">
-          <div class="card-head"><h2>매출 · 예약 추이</h2>
-            <div class="spacer"></div>
+        <section class="cn-block">
+          <div class="cn-head">
+            <span class="cn-idx">02</span>
+            <div class="cn-tt">
+              <h2 class="cn-title">이번 주 예약 · 매출</h2>
+              <p class="cn-desc">지난주와 비교해 어디가 오르고 내렸는지 한눈에 보세요.</p>
+            </div>
+            <span class="spacer"></span>
             ${seg('homePeriod', ['7일', '30일', '12개월'], T.state.homePeriod)}
           </div>
-          <div class="chart" id="homeChart"></div>
-          <div class="legend" style="margin-top:10px"><span><i style="background:#FF6B00"></i>매출</span><span><i style="background:#E9ECF2"></i>예약 건수</span></div>
-        </section>
-
-        <section class="span-4 card" style="display:flex;flex-direction:column;gap:10px">
-          <div class="card-head"><h2>Q머니</h2><span class="spacer"></span><span class="badge ${DB.qmoney.balance < 0 ? 'danger' : 'ok'}">${DB.qmoney.balance < 0 ? '충전 필요' : '정상'}</span></div>
-          <div style="font-size:1.9rem;font-weight:800;letter-spacing:-.03em;color:${DB.qmoney.balance < 0 ? '#B42318' : '#101828'}">${wonS(DB.qmoney.balance)}</div>
-          <p class="tiny muted">문자·광고 발송에 쓰는 충전금이에요.</p>
-          <div class="stat-row" style="margin-top:4px">
-            <div class="stat"><div class="sl">이번 달 문자</div><div class="sv">234건</div></div>
-            <div class="stat"><div class="sl">사용 금액</div><div class="sv">5,850원</div></div>
+          <div class="kpi-grid">
+            ${kpi({ label: '오늘 방문', value: DB.kpi.visitors, suffix: '팀', delta: '지난주 +12%', spark: '0,26 12,20 24,23 36,14 48,16 60,8 72,10' })}
+            ${kpi({ label: '이번 주 예약', value: DB.kpi.weekRes, suffix: '건', delta: '전주 +6건', spark: '0,24 12,22 24,18 36,20 48,12 60,14 72,6' })}
+            ${kpi({ label: '이번 달 매출', value: DB.kpi.monthSales, suffix: '원', delta: '전월 +4.8%', spark: '0,28 12,24 24,26 36,18 48,16 60,10 72,12' })}
+            ${kpi({ label: '조회 → 예약 전환', value: DB.kpi.conv, decimals: 1, suffix: '%', delta: '상위 22%', spark: '0,22 12,26 24,20 36,22 48,14 60,16 72,9' })}
           </div>
-          <div class="progress" style="margin-top:2px"><i style="width:18%"></i></div>
-          <div style="margin-top:4px">
-            <div class="list-row" style="padding:9px 2px"><div class="lr-main"><div class="lr-title" style="font-size:.82rem">Q머니 충전</div><div class="lr-sub">04.28</div></div><span class="lr-meta" style="color:var(--ok)">+50,000원</span></div>
-            <div class="list-row" style="padding:9px 2px"><div class="lr-main"><div class="lr-title" style="font-size:.82rem">관리자 문자 50건</div><div class="lr-sub">04.20</div></div><span class="lr-meta">−1,250원</span></div>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:auto">
-            <button class="btn btn-primary btn-sm btn-block" data-act="charge-qmoney">충전</button>
-            <button class="btn btn-ghost btn-sm btn-block" data-go="#/sales/qmoney">내역</button>
+          <div id="homeChart" class="chart"></div>
+          <div class="legend"><span><i style="background:#FF6B00"></i>매출</span><span><i style="background:#E9ECF2"></i>예약 건수</span>
+            <span style="margin-left:auto" class="tiny">이번 달 매출 ${wonS(DB.kpi.monthSales)} · 예약 ${DB.kpi.weekRes}건</span>
           </div>
         </section>
 
-        <section class="span-7 card">
-          <div class="card-head"><h2>오늘 입실 · 퇴실</h2><span class="spacer"></span><button class="link-btn" data-go="#/res/pay">전체</button></div>
-          <div class="list">
-            ${t.arrive.slice(0, 5).map((r) => T.listRow({
-              lead: '<div style="width:38px;height:38px;border-radius:12px;background:var(--orange-soft);color:var(--orange-700);display:grid;place-items:center;font-weight:800;font-size:.72rem">' + r.siteName.replace('사이트', 'S').replace('카라반', 'C') + '</div>',
-              title: esc(r.name) + ' <span class="tiny muted">' + r.people + '인</span>',
-              sub: dShort(r.checkin) + ' ~ ' + dShort(r.checkout) + ' · ' + r.nights + '박 · ' + r.no,
-              meta: '<div style="text-align:right">' + wonS(r.amount) + '<div>' + statusBadge(r.status) + '</div></div>',
-              actions: r.status === '입금대기' ? '<button class="btn btn-soft btn-sm" data-act="pay-confirm" data-id="' + r.id + '">입금확인</button>' : ''
-            })).join('')}
-          </div>
-        </section>
-
-        <section class="span-5 card">
-          <div class="card-head"><h2>판매 채널</h2><span class="spacer"></span><button class="link-btn" data-go="#/camp/channel">관리</button></div>
-          <div class="dot-list">
-            ${DB.channels.map((c) => '<div class="dot-row"><span class="d" style="background:' + (c.status === '연동중' ? '#12B76A' : '#D0D5DD') + '"></span>' + esc(c.name) + '<span class="n">' + (c.status === '연동중' ? '연동중' : '미연동') + '</span></div>').join('')}
-          </div>
-          <div class="divider"></div>
-          <div class="card-head"><h2 style="font-size:.9rem">최근 방문 로그</h2><span class="spacer"></span><span class="tiny muted">오늘 34명</span></div>
-          <div class="dot-list">
-            <div class="dot-row"><span class="d" style="background:#FF6B00"></span>예약 페이지 조회<span class="n">126</span></div>
-            <div class="dot-row"><span class="d" style="background:#2E90FA"></span>객실 상세 조회<span class="n">58</span></div>
-            <div class="dot-row"><span class="d" style="background:#12B76A"></span>예약 완료<span class="n">3</span></div>
-          </div>
-        </section>
-
-        <section class="span-12 card">
-          <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:18px">
-            <div>
-              <div class="card-head"><h2>캠지기 공지</h2><span class="spacer"></span><span class="badge off">4</span></div>
-              ${DB.notices.slice(0, 3).map((n) => T.listRow({ title: esc(n.title), sub: dFull(n.date) })).join('')}
+        <section class="cn-block">
+          <div class="cn-head">
+            <span class="cn-idx">03</span>
+            <div class="cn-tt">
+              <h2 class="cn-title">내 캠핑장 상태</h2>
+              <p class="cn-desc">상위 노출 점수 · Q머니 · 채널 연결을 한 번에 확인하세요.</p>
             </div>
-            <div>
-              <div class="card-head"><h2>모집 중인 기획전</h2><span class="spacer"></span><button class="link-btn" data-go="#/crm/promo">모두 보기</button></div>
-              ${DB.colls.map((c) => T.listRow({ title: esc(c.name), sub: '신청 ' + c.joined + '곳 · ' + c.period, actions: '<button class="btn btn-ghost btn-sm" data-act="join-coll" data-id="' + c.id + '">참여</button>' })).join('')}
+          </div>
+          <div class="zgrid" style="grid-template-columns:1fr 1fr 1.25fr">
+            <div class="zcard soft">
+              <div class="z-head"><h3>상위 노출 점수</h3><span class="z-tag">12.09 23:00</span></div>
+              ${gauge(DB.kpi.score, 1000)}
+              <button class="btn btn-ghost btn-sm btn-block" data-act="score-help">점수 올리기</button>
             </div>
-            <div>
-              <div class="card-head"><h2>추천 테마</h2><span class="spacer"></span><button class="link-btn" data-go="#/crm/promo">설정</button></div>
-              ${DB.themes.slice(0, 4).map((t) => '<div class="list-row"><div class="lr-main"><div class="lr-title">' + esc(t.name) + '</div><div class="lr-sub">' + esc(t.desc) + '</div></div><span class="lr-meta">' + (t.on ? badge('노출', 'ok') : badge('미노출', 'off')) + '</span></div>').join('')}
+            <div class="zcard soft">
+              <div class="z-head"><h3>Q머니</h3><span class="z-tag" style="${DB.qmoney.balance < 0 ? 'color:#B42318;background:var(--danger-soft)' : ''}">${DB.qmoney.balance < 0 ? '충전 필요' : '정상'}</span></div>
+              <div style="font-size:1.7rem;font-weight:800;letter-spacing:-.03em;color:${DB.qmoney.balance < 0 ? '#B42318' : '#101828'}">${wonS(DB.qmoney.balance)}</div>
+              <div class="z-sub">이번 달 문자 234건 · 사용 5,850원</div>
+              <div class="progress" style="margin:2px 0 4px"><i style="width:18%"></i></div>
+              <div style="display:flex;gap:8px;margin-top:auto">
+                <button class="btn btn-primary btn-sm btn-block" data-act="charge-qmoney">충전</button>
+                <button class="btn btn-ghost btn-sm btn-block" data-go="#/sales/qmoney">내역</button>
+              </div>
+            </div>
+            <div class="zcard soft">
+              <div class="z-head"><h3>판매 채널</h3><button class="link-btn z-link" data-go="#/camp/channel">관리</button></div>
+              <div class="dot-list">
+                ${DB.channels.map((c) => '<div class="dot-row"><span class="d" style="background:' + (c.status === '연동중' ? '#12B76A' : '#D0D5DD') + '"></span>' + esc(c.name) + '<span class="n">' + (c.status === '연동중' ? '연동중' : '미연동') + '</span></div>').join('')}
+              </div>
+              <div class="divider" style="margin:10px 0"></div>
+              <div class="dot-list">
+                <div class="dot-row"><span class="d" style="background:#FF6B00"></span>예약 페이지 조회<span class="n">126</span></div>
+                <div class="dot-row"><span class="d" style="background:#2E90FA"></span>객실 상세 조회<span class="n">58</span></div>
+                <div class="dot-row"><span class="d" style="background:#12B76A"></span>예약 완료<span class="n">3</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="cn-block">
+          <div class="cn-head">
+            <span class="cn-idx">04</span>
+            <div class="cn-tt">
+              <h2 class="cn-title">빈 방 채우기 · 소식</h2>
+              <p class="cn-desc">모집 중인 기획전과 추천 테마는 지금 신청하면 바로 노출됩니다.</p>
+            </div>
+            <span class="spacer"></span>
+            <button class="link-btn" data-go="#/crm/promo">전체 보기</button>
+          </div>
+          <div class="zgrid" style="grid-template-columns:1.1fr 1fr">
+            <div class="zcard">
+              <div class="z-head"><h3>모집 중인 기획전</h3><span class="z-tag">${DB.colls.length}건</span></div>
+              <div class="z-rows">
+                ${DB.colls.map((c) => `<div class="zrow"><div class="z-main"><div class="z-name">${esc(c.name)}</div><div class="z-sub">신청 ${c.joined}곳 · ${c.period}</div></div><button class="btn btn-ghost btn-sm" data-act="join-coll" data-id="${c.id}">참여</button></div>`).join('')}
+              </div>
+            </div>
+            <div class="zcard">
+              <div class="z-head"><h3>추천 테마</h3><button class="link-btn z-link" data-go="#/crm/promo">설정</button></div>
+              <div class="z-rows">
+                ${DB.themes.slice(0, 4).map((t) => `<div class="zrow"><div class="z-main"><div class="z-name">${esc(t.name)}</div><div class="z-sub">${esc(t.desc)}</div></div>${t.on ? badge('노출', 'ok') : badge('미노출', 'off')}</div>`).join('')}
+              </div>
             </div>
           </div>
         </section>
@@ -196,6 +344,37 @@
     },
     afterRender() { }
   });
+
+  /* 제로클릭 공통 액션 */
+  T.actions['scroll-to'] = (d) => {
+    const el = document.querySelector(d.target);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  T.actions['reply-pick'] = (d, el) => {
+    T.state.replyPick = T.state.replyPick || {};
+    T.state.replyPick[d.id] = d.text;
+    const scope = el.parentElement;
+    $$('.reply-chip', scope).forEach((c) => c.classList.remove('on'));
+    el.classList.add('on');
+    const prev = document.querySelector('[data-reply-preview="' + d.id + '"]');
+    if (prev) prev.innerHTML = '답변 미리보기 · <b>' + esc(d.text) + '</b>';
+  };
+  T.actions['reply-quick'] = (d) => {
+    const v = DB.reviews.find((x) => x.id === d.id);
+    if (!v) return;
+    const text = (T.state.replyPick || {})[d.id] || REPLY_OPTS[0].t;
+    v.answered = true;
+    v.reply = text;
+    DB.counts.unanswered = Math.max(0, DB.counts.unanswered - 1);
+    T.toast(v.name + '님 후기 답변을 등록했습니다.');
+    T.render();
+  };
+  T.actions['checkin-quick'] = (d) => {
+    const r = DB.reservations.find((x) => x.id === d.id);
+    if (!r) return;
+    if (r.status !== '입실') { r.status = '입실'; T.toast(r.name + '님 입실 처리 완료. 안내 문자를 보냈습니다.'); }
+    T.render();
+  };
 
   /* ============================================================
      ② 예약 달력
@@ -229,6 +408,17 @@
   }
 
   T.register('res/calendar', {
+    summary: () => ({
+      kicker: '예약 · 예약 달력',
+      title: `오늘 입실 <em>${DB.today.arrive.length}팀</em> · 입금 대기 <em>${DB.today.pending.length}건</em> — 날짜를 누르면 그 자리에서 방막까지 끝납니다`,
+      desc: '날짜를 누르면 그날 사이트별 예약·방막이 열리고, 방막을 바로 켜고 끌 수 있어요.',
+      stats: [
+        { label: '오늘 입실', value: DB.today.arrive.length + '<small>팀</small>', hot: true },
+        { label: '입금 대기', value: DB.today.pending.length + '<small>건</small>' },
+        { label: '이번 달 예약', value: num(DB.months[11].res) + '<small>건</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="calendar-today">오늘 날짜로</button><button class="btn btn-ghost btn-sm" data-act="open-longstay">장박 등록</button><span class="sum-note">날짜 클릭 = 예약·방막 바로 처리</span>'
+    }),
     title: '예약 달력',
     sub: '사이트별 예약과 방막을 한 화면에서. 날짜를 누르면 바로 처리할 수 있어요.',
     actions: '<button class="btn btn-ghost" data-act="calendar-today">오늘</button><button class="btn btn-primary" data-act="open-longstay">+ 장박 등록</button>',
@@ -243,6 +433,13 @@
           <button class="icon-btn" data-act="cal-next">›</button>
           <span class="spacer"></span>
           <span class="legend"><span><i style="background:#FF6B00"></i>예약</span><span><i style="background:#F04438"></i>만실</span><span><i style="background:#E4E7EC"></i>여유</span></span>
+        </div>
+        <div class="qbar">
+          <span class="qbar-l">오늘(${dShort(DB.TODAY)}) 방막 바로 걸기</span>
+          ${openSites.map((s) => {
+            const on = DB.blocks.some((b) => b.siteId === s.id && b.date === DB.TODAY);
+            return '<button class="chip ' + (on ? 'active' : '') + '" data-act="quick-block" data-site="' + s.id + '" data-date="' + DB.TODAY + '">' + s.name.replace('사이트', 'S').replace('카라반', 'C') + ' ' + (on ? '방막' : '예약중') + '</button>';
+          }).join('')}
         </div>
         ${monthGrid(ym, (c) => {
           if (!c.date) return '<div class="cal-cell dim" style="cursor:default"><div class="d-top"><span class="d-num">' + c.day + '</span></div></div>';
@@ -277,6 +474,19 @@
     mount(view) { }
   });
 
+  T.actions['quick-block'] = (d) => {
+    const found = DB.blocks.find((b) => b.siteId === d.site && b.date === d.date);
+    if (found) {
+      DB.blocks.splice(DB.blocks.indexOf(found), 1);
+      T.toast(dShort(d.date) + ' ' + DB.siteOf(d.site).name + ' 방막을 풀었습니다.');
+    } else {
+      DB.blocks.push({ id: 'B' + Date.now(), siteId: d.site, siteName: DB.siteOf(d.site).name, date: d.date, nights: 1, memo: '달력에서 바로 설정', by: '김은혜' });
+      T.toast(dShort(d.date) + ' ' + DB.siteOf(d.site).name + ' 방막을 걸었습니다.');
+    }
+    const y = window.scrollY;
+    T.render();
+    window.scrollTo(0, y);
+  };
   T.actions['cal-prev'] = () => {
     const [y, m] = T.state.calendar.split('-').map(Number);
     const d = new Date(y, m - 2, 1);
@@ -327,6 +537,20 @@
     return DB.reservations.filter((r) => r.status === '취소');
   }
   T.register('res/pay', {
+    summary: () => {
+      const pd = DB.today.pending, sum = pd.reduce((a, r) => a + r.amount, 0);
+      return {
+        kicker: '예약 · 돈 확인',
+        title: `입금 대기 <em>${pd.length}건 ${wonS(sum)}</em> — 여기서 한 번에 확인하고 입실 명단을 확정하세요`,
+        desc: '아래 목록의 [입금확인] 한 번이면 예약완료로 바뀌고 고객에게 문자가 나갑니다.',
+        stats: [
+          { label: '입금 대기', value: pd.length + '<small>건</small>', hot: true },
+          { label: '환불 대기', value: DB.today.refund.length + '<small>건</small>' },
+          { label: '오늘 마감', value: '18<small>시</small>' }
+        ],
+        actions: '<button class="btn btn-primary btn-sm" data-act="bulk-pay-all">전체 입금확인</button><button class="btn btn-ghost btn-sm" data-act="csv-pay">엑셀</button><span class="sum-note">행마다 1탭 처리</span>'
+      };
+    },
     title: '입금 · 환불 · 취소',
     sub: '오늘 확인해야 할 돈의 흐름만 모았습니다.',
     actions: '<button class="btn btn-ghost" data-act="csv-pay">엑셀</button><button class="btn btn-primary" data-act="bulk-pay">선택 입금확인</button>',
@@ -398,6 +622,17 @@
      ④ 방막 관리
      ============================================================ */
   T.register('res/block', {
+    summary: () => ({
+      kicker: '예약 · 방막',
+      title: `방막 <em>${DB.blocks.length}건</em> — 달력의 날짜만 누르면 바로 막고 풀 수 있어요`,
+      desc: '방막은 그 사이트 예약을 받지 않는 표시입니다. 목록의 [해제] 한 번이면 바로 풀립니다.',
+      stats: [
+        { label: '전체 방막', value: DB.blocks.length + '<small>건</small>', hot: true },
+        { label: '오늘 방막', value: DB.blocks.filter((b) => b.date === DB.TODAY).length + '<small>건</small>' },
+        { label: '휴장 예정', value: 2 + '<small>건</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="open-block-add">방막 등록</button><span class="sum-note">날짜 클릭 → 방막 켜기/끄기</span>'
+    }),
     title: '방막 관리',
     sub: '예약을 받지 않을 날짜를 달력에서 바로 막고 풀 수 있어요.',
     actions: '<button class="btn btn-primary" data-act="open-block-add">+ 방막 등록</button>',
@@ -486,6 +721,21 @@
      ⑤ 추가신청 · 장박
      ============================================================ */
   T.register('res/extra', {
+    summary: () => {
+      const wait = DB.extras.filter((e) => e.status === '접수').length;
+      const long = DB.reservations.filter((r) => r.long).length;
+      return {
+        kicker: '예약 · 현장',
+        title: `추가신청 대기 <em>${wait}건</em> · 장박 <em>${long}건</em> — 표에서 바로 처리하세요`,
+        desc: '현장 옵션 신청은 [처리] 한 번으로 완료되고, 장박은 달력에 막대로 표시됩니다.',
+        stats: [
+          { label: '추가신청 대기', value: wait + '<small>건</small>', hot: true },
+          { label: '진행 장박', value: long + '<small>건</small>' },
+          { label: '옵션 매출', value: '128<small>만원</small>' }
+        ],
+        actions: '<button class="btn btn-primary btn-sm" data-act="open-extra">추가신청 등록</button><button class="btn btn-ghost btn-sm" data-act="open-longstay">장박 등록</button>'
+      };
+    },
     title: '추가신청 · 장박',
     sub: '현장 옵션 신청과 장박 예약을 한 곳에서.',
     actions: '<button class="btn btn-ghost" data-act="open-longstay">+ 장박 등록</button><button class="btn btn-primary" data-act="open-extra">+ 추가신청</button>',
@@ -599,6 +849,20 @@
      ⑥ 입실 관리
      ============================================================ */
   T.register('res/checkin', {
+    summary: () => {
+      const arr = DB.today.arrive, done = arr.filter((r) => r.status === '입실').length;
+      return {
+        kicker: '예약 · 입실',
+        title: `오늘 입실 <em>${arr.length}팀</em> 중 <em>${done}팀 완료</em> — 남은 팀은 아래에서 바로 입실 처리하세요`,
+        desc: '입실 열의 버튼 한 번이면 완료 처리되고, 사전체크인 손님은 QR로 끝납니다.',
+        stats: [
+          { label: '입실 완료', value: done + '<small>팀</small>', hot: true },
+          { label: '남은 팀', value: (arr.length - done) + '<small>팀</small>' },
+          { label: '사전체크인', value: '9<small>명</small>' }
+        ],
+        actions: '<button class="btn btn-primary btn-sm" data-act="checkin-start">입실 처리 시작</button><button class="btn btn-ghost btn-sm" data-act="copy-checkin">체크인 링크 복사</button>'
+      };
+    },
     title: '입실 관리',
     sub: '사전체크인 · 현장 QR · 입실 현황을 한 화면에서.',
     actions: '<button class="btn btn-ghost" data-act="copy-checkin">체크인 링크 복사</button><button class="btn btn-primary" data-act="checkin-start">입실 처리</button>',
@@ -655,6 +919,20 @@
      ⑦ 정산 달력
      ============================================================ */
   T.register('sales/settle', {
+    summary: () => {
+      const next = DB.settlements.find((s) => s.state === '예정') || DB.settlements[0];
+      return {
+        kicker: '정산 · 주간',
+        title: `다음 정산 <em>${wonS(next.amt)}</em> — ${dFull(next.date)} 입금 예정입니다`,
+        desc: '매주 수요일 정산합니다. 완료된 주는 초록, 예정은 주황으로 표시돼요.',
+        stats: [
+          { label: '정산 예정', value: wonS(next.amt) },
+          { label: '정산 완료', value: wonS(DB.settlements.filter((s) => s.state === '완료').reduce((a, s) => a + s.done, 0)) },
+          { label: '이번 달 매출', value: num(DB.months[11].amt) + '<small>원</small>' }
+        ],
+        actions: '<button class="btn btn-ghost btn-sm" data-go="#/sales/report">정산 자료 열기</button>'
+      };
+    },
     title: '정산 달력',
     sub: '매주 수요일 정산. 받을 돈과 남은 돈을 한눈에.',
     actions: '<button class="btn btn-ghost" data-go="#/sales/report">정산 자료</button>',
@@ -703,6 +981,21 @@
      ⑧ 정산 자료
      ============================================================ */
   T.register('sales/report', {
+    summary: () => {
+      const pay = DB.feeRows.reduce((a, r) => a + r.pay, 0);
+      const fee = DB.feeRows.reduce((a, r) => a + r.fee, 0);
+      return {
+        kicker: '정산 · 자료',
+        title: `결제 <em>${wonS(pay)}</em> · 수수료 <em>${wonS(fee)}</em> — 정산액은 ${wonS(pay - fee)}입니다`,
+        desc: '수수료 7%를 뺀 금액이 정산됩니다. 엑셀로 바로 내려받아 장부에 붙이세요.',
+        stats: [
+          { label: '결제 합계', value: wonS(pay) },
+          { label: '수수료', value: wonS(fee) },
+          { label: '정산액', value: wonS(pay - fee), hot: true }
+        ],
+        actions: '<button class="btn btn-primary btn-sm" data-act="settle-run">정산 실행</button><button class="btn btn-ghost btn-sm" data-act="csv-report">엑셀 내려받기</button>'
+      };
+    },
     title: '정산 자료',
     sub: '수수료·적립금·쿠폰까지 한 번에 내려받아요.',
     actions: '<button class="btn btn-ghost" data-act="csv-report">엑셀</button><button class="btn btn-primary" data-act="settle-run">정산 실행</button>',
@@ -762,6 +1055,21 @@
      ⑨ 매출 분석
      ============================================================ */
   T.register('sales/analytics', {
+    summary: () => {
+      const m = DB.months[11], prev = DB.months[10];
+      const d = Math.round((m.amt - prev.amt) / prev.amt * 1000) / 10;
+      return {
+        kicker: '정산 · 분석',
+        title: `12월 매출 <em>${wonS(m.amt)}</em> — 전월 대비 <em>${d > 0 ? '+' : ''}${d}%</em>`,
+        desc: '막대를 누르면 그날 매출이 보입니다. 월별로 바꿔 큰 흐름도 확인하세요.',
+        stats: [
+          { label: '12월 매출', value: wonS(m.amt), hot: true },
+          { label: '12월 예약', value: num(m.res) + '<small>건</small>' },
+          { label: '전월 대비', value: (d > 0 ? '+' : '') + d + '<small>%</small>' }
+        ],
+        actions: '<button class="btn btn-ghost btn-sm" data-act="csv-analytics">엑셀</button>'
+      };
+    },
     title: '매출 분석',
     sub: '일별·월별 흐름과 객실별 성과를 시각으로.',
     actions: '<button class="btn btn-ghost" data-act="csv-analytics">엑셀</button>',
@@ -811,6 +1119,17 @@
      ⑩ 시설 상품
      ============================================================ */
   T.register('sales/facility', {
+    summary: () => ({
+      kicker: '정산 · 시설',
+      title: `시설 상품 <em>${DB.facilities.length}종</em> — 현장에서 결제하고 그 자리에서 매출로 남깁니다`,
+      desc: '자전거·수영장·임대시설은 캠핑장 예약과 별도로 결제됩니다. 수수료는 0.5%예요.',
+      stats: [
+        { label: '등록 상품', value: DB.facilities.length + '<small>종</small>' },
+        { label: '이번 달 매출', value: '128<small>만원</small>', hot: true },
+        { label: '수수료', value: '0.5<small>%</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="fac-add">상품 등록</button>'
+    }),
     title: '시설 상품',
     sub: '자전거·수영장·임대시설을 현장에서 바로 결제하고 매출로 남겨요.',
     actions: '<button class="btn btn-primary" data-act="fac-add">+ 상품 등록</button>',
@@ -876,6 +1195,17 @@
      ⑪ Q머니
      ============================================================ */
   T.register('sales/qmoney', {
+    summary: () => ({
+      kicker: '정산 · Q머니',
+      title: `Q머니 잔액 <em>${wonS(DB.qmoney.balance)}</em> — ${DB.qmoney.balance < 0 ? '충전하면 문자·광고가 바로 나갑니다' : '문자·광고에 쓰는 충전금입니다'}`,
+      desc: '잔액이 모자라면 문자가 나가지 않습니다. 충전은 1탭이면 끝납니다.',
+      stats: [
+        { label: '현재 잔액', value: wonS(DB.qmoney.balance), hot: DB.qmoney.balance < 0 },
+        { label: '이번 달 문자', value: '234<small>건</small>' },
+        { label: '사용 금액', value: '5,850<small>원</small>' }
+      ],
+      actions: '<button class="btn btn-primary btn-sm" data-act="charge-qmoney">충전</button><button class="btn btn-ghost btn-sm" data-act="qmoney-out">출금</button>'
+    }),
     title: 'Q머니',
     sub: '문자·광고에 쓰는 충전금. 잔액과 입출금을 한 화면에.',
     actions: '<button class="btn btn-ghost" data-act="qmoney-out">출금</button><button class="btn btn-primary" data-act="charge-qmoney">충전</button>',

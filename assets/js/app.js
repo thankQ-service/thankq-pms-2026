@@ -120,6 +120,19 @@ window.TQ = (function () {
       (o.delta ? '<div class="k-delta ' + (o.deltaType || '') + '">' + esc(o.delta) + '</div>' : '') +
       spark + '</div>';
   }
+  /* 카드뉴스형 요약 헤더 — 탭마다 한 줄 목적 + 핵심 숫자 2~3개 */
+  function summaryHead(c) {
+    if (!c) return '';
+    const stats = (c.stats || []).map((s) => '<div class="sum-stat ' + (s.hot ? 'hot' : '') + '">' +
+      '<div class="l">' + esc(s.label) + '</div><div class="v">' + s.value + '</div></div>').join('');
+    return '<section class="sumhead">' +
+      '<div><div class="sum-kicker">' + esc(c.kicker || '') + '</div>' +
+      '<h2 class="sum-title">' + (c.title || '') + '</h2>' +
+      (c.desc ? '<p class="sum-desc">' + c.desc + '</p>' : '') + '</div>' +
+      (stats ? '<div class="sum-stats">' + stats + '</div>' : '') +
+      (c.actions ? '<div class="sum-actions">' + c.actions + '</div>' : '') +
+      '</section>';
+  }
   function emptyBox(text) {
     return '<div class="empty"><div class="e-ico">⌁</div><div>' + esc(text) + '</div></div>';
   }
@@ -194,7 +207,7 @@ window.TQ = (function () {
       const to = parseFloat(el.getAttribute('data-count')) || 0;
       const dec = parseInt(el.getAttribute('data-decimals') || '0', 10);
       const suffix = el.getAttribute('data-suffix') || '';
-      const dur = 900;
+      const dur = 250;
       const t0 = performance.now();
       function tick(t) {
         const k = Math.min(1, (t - t0) / dur);
@@ -235,7 +248,7 @@ window.TQ = (function () {
     d.setAttribute('aria-hidden', 'true');
     const sc = $('#scrim');
     sc.classList.remove('show');
-    setTimeout(() => { if (!d.classList.contains('open')) sc.hidden = true; }, 320);
+    setTimeout(() => { if (!d.classList.contains('open')) sc.hidden = true; }, 150);
     document.body.style.overflow = '';
     drawerOpen = false;
   }
@@ -245,7 +258,7 @@ window.TQ = (function () {
     el.className = 'toast ' + (type || '');
     el.innerHTML = '<span class="t-ico">' + (type === 'bad' ? '!' : type === 'warn' ? '!' : '✓') + '</span><span>' + esc(msg) + '</span>';
     box.appendChild(el);
-    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 2600);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 150); }, 2600);
   }
 
   /* ---------------- router ---------------- */
@@ -332,7 +345,8 @@ window.TQ = (function () {
     view.className = 'view';
     const before = typeof def.before === 'function' ? def.before() : (def.before || '');
     const bodyHtml = typeof def.body === 'function' ? def.body() : (def.body || '');
-    view.innerHTML = before + bodyHtml;
+    const sum = typeof def.summary === 'function' ? def.summary() : def.summary;
+    view.innerHTML = summaryHead(sum) + before + bodyHtml;
     void view.offsetWidth;
     view.classList.add('enter');
     if (def.mount) def.mount(view, cur);
@@ -492,7 +506,7 @@ window.TQ = (function () {
   }
 
   const TQ = {
-    DB, state: store, NAV, $, $$, esc, num, wonS, dShort, dFull, badge, statusBadge, kpi, emptyBox, listRow,
+    DB, state: store, NAV, $, $$, esc, num, wonS, dShort, dFull, badge, statusBadge, kpi, emptyBox, listRow, summaryHead,
     chartMarkup, mountChart, countUp, openDrawer, closeDrawer, toast, go, render, openPalette,
     actions: {}, views: {},
     register(id, def) { this.views[id] = def; },
