@@ -263,7 +263,7 @@
       </div>
 
       <section class="card">
-        <div class="card-head"><h2>월별 예약 현황</h2><span class="hint">2026년</span><span class="spacer"></span><span class="badge info">총 ${num(DB.counts.res)}건</span><button class="btn btn-ghost btn-sm" data-act="csv-month">엑셀</button></div>
+        <div class="card-head"><h2>월별 예약 현황</h2><span class="hint">2026년</span><span class="spacer"></span><span class="badge info">총 ${num(DB.months.reduce((a, m) => a + m.res, 0))}건</span><button class="btn btn-ghost btn-sm" data-act="csv-month">엑셀</button></div>
         <div class="table-wrap"><table class="tbl tbl-compact"><thead><tr><th>월</th><th class="right">예약</th><th class="right">완료</th><th class="right">취소</th><th>취소율</th><th class="right">매출</th></tr></thead><tbody>
           ${DB.months.map((mm, i) => {
             const done = Math.round(mm.res * (i === 11 ? 0.72 : 0.78));
