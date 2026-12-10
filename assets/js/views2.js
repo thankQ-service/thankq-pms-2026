@@ -598,8 +598,12 @@
               <p style="margin-top:8px;font-size:.86rem;color:var(--ink-2);font-weight:500">${esc(v.text)}</p>
               ${v.answered
                 ? (v.reply ? '<div class="reply-box">' + esc(v.reply) + '</div>' : '')
-                : `<div class="reply-chips">${T.REPLY_OPTS.map((o) => { const pick = (T.state.replyPick || {})[v.id] || T.REPLY_OPTS[0].t; return '<button class="reply-chip ' + (pick === o.t ? 'on' : '') + '" data-act="reply-pick" data-id="' + v.id + '" data-text="' + esc(o.t) + '">' + o.k + '</button>'; }).join('')}</div>
-              <div class="reply-foot"><button class="btn btn-primary btn-sm" data-act="reply-quick" data-id="${v.id}">바로 등록</button><span class="hint">페이지 이동 없이 답변</span></div>`}
+                : (function () {
+                  const pick = (T.state.replyPick || {})[v.id] || T.REPLY_OPTS[0].t;
+                  return '<div class="reply-chips">' + T.REPLY_OPTS.map((o) => '<button class="reply-chip ' + (pick === o.t ? 'on' : '') + '" data-act="reply-pick" data-id="' + v.id + '" data-text="' + esc(o.t) + '">' + o.k + '</button>').join('') + '</div>' +
+                    '<div class="reply-box" data-reply-preview="' + v.id + '">답변 미리보기 · <b>' + esc(pick) + '</b></div>' +
+                    '<div class="reply-foot"><button class="btn btn-primary btn-sm" data-act="reply-quick" data-id="' + v.id + '">바로 등록</button><span class="hint">페이지 이동 없이 답변</span></div>';
+                })()}
               <div style="display:flex;gap:8px">
                 <button class="btn btn-ghost btn-sm" data-act="open-review" data-id="${v.id}">${v.answered ? '답변 보기' : '직접 쓰기'}</button>
                 <button class="btn btn-ghost btn-sm" data-act="save">노출</button>
