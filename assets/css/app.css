@@ -328,7 +328,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;line-height:1.55;fo
 .chart .grid line{stroke:#EEF1F5;stroke-width:1}
 .chart .axis text{fill:var(--muted-2);font-size:10px;font-weight:600}
 .chart .line{fill:none;stroke:var(--orange);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .38s var(--ease-fast) forwards}
-.chart .area{fill:url(#areaFill);opacity:0;animation:fadeIn .22s .06s ease forwards}
+.chart .area{opacity:0;animation:fadeIn .22s .06s ease forwards}
 .chart .dot{fill:#fff;stroke:var(--orange);stroke-width:2.4;opacity:0;animation:fadeIn .16s ease forwards}
 .chart .bar{fill:var(--orange-soft-2);transition:fill .2s}
 .chart .bar:hover,.chart .bar.on{fill:var(--orange)}
@@ -647,8 +647,8 @@ button:focus-visible,a:focus-visible,.input:focus-visible,.select:focus-visible{
 .zcard.warn{border-color:#FFDCC0;background:linear-gradient(180deg,#FFFBF6,#fff 60%)}
 .zcard.soft{background:linear-gradient(180deg,#FCFCFD,#fff 60%)}
 .z-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.z-head h3{font-size:.94rem;font-weight:800;letter-spacing:-.02em}
-.z-head .z-tag{font-size:.7rem;font-weight:800;color:var(--orange-700);background:var(--orange-soft);border-radius:999px;padding:2px 8px}
+.z-head h3{flex:0 0 auto;font-size:.94rem;font-weight:800;letter-spacing:-.02em}
+.z-head .z-tag{flex:0 0 auto;white-space:nowrap;font-size:.7rem;font-weight:800;color:var(--orange-700);background:var(--orange-soft);border-radius:999px;padding:2px 8px}
 .z-head .z-link{margin-left:auto}
 .z-rows{display:flex;flex-direction:column}
 .zrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2);min-width:0}

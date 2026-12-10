@@ -555,9 +555,9 @@
       title: `미답변 후기 <em>${num(DB.counts.unanswered)}건</em> — 답변 문구를 고르고 [바로 등록]이면 끝납니다`,
       desc: '페이지를 옮기지 않고 목록에서 바로 답변할 수 있어요.',
       stats: [
+        { label: '전체 후기', value: num(DB.counts.reviews) + '<small>건</small>' },
         { label: '미답변', value: num(DB.counts.unanswered) + '<small>건</small>', hot: true },
-        { label: '평균 별점', value: '4.7<small>점</small>' },
-        { label: '노출 공지', value: DB.notices.filter((n) => n.on).length + '<small>건</small>' }
+        { label: '평균 별점', value: '4.7<small>점</small>' }
       ],
       actions: '<button class="btn btn-primary btn-sm" data-act="notice-add">소식 등록</button><span class="sum-note">후기 카드에서 바로 답변</span>'
     }),
@@ -581,16 +581,7 @@
           ${DB.events.map((e) => '<div class="card"><div class="card-head"><h2 style="font-size:.92rem">' + esc(e.title) + '</h2></div><div class="tiny muted">' + e.from + ' ~ ' + e.to + '</div><div style="display:flex;align-items:center;gap:8px;margin-top:10px">' + statusBadge(e.status) + '<span class="tiny muted">신청 ' + e.join + '팀</span></div><button class="btn btn-ghost btn-sm btn-block" style="margin-top:12px" data-act="save">수정</button></div>').join('')}
           </div>`;
       }
-      const stats = [
-        { label: '전체 후기', v: DB.counts.reviews },
-        { label: '미답변', v: DB.counts.unanswered },
-        { label: '평균 별점', v: 4.7, dec: 1 },
-        { label: '이번 달', v: 42 }
-      ];
       return `<div class="chips">${['후기', '소식', '이벤트'].map((s) => '<button class="chip ' + (s === segName ? 'active' : '') + '" data-act="set-seg" data-key="storySeg" data-val="' + s + '">' + s + '</button>').join('')}</div>
-        <div class="kpi-grid">
-          ${stats.map((s) => kpi({ label: s.label, value: s.v, suffix: s.label === '평균 별점' ? '점' : '건', decimals: s.dec || 0 })).join('')}
-        </div>
         <section class="card">
           <div class="toolbar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
             <button class="chip active">미답변 우선</button><button class="chip">전체</button><button class="chip">답변완료</button>

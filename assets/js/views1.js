@@ -193,7 +193,7 @@
                   <div class="z-avatar">${siteChip(r.siteName)}</div>
                   <div class="z-main">
                     <div class="z-name">${esc(r.name)}${r.memo ? ' <span class="tiny muted">· ' + esc(r.memo) + '</span>' : ''}</div>
-                    <div class="z-sub">${r.people}인 · 차량 ${r.car}대 · ${esc(r.room)}</div>
+                    <div class="z-sub">${r.people}인 · ${r.car ? '차량 ' + r.car + '대' : '차량 없음'} · ${esc(r.room)}</div>
                   </div>
                   <div class="z-amt">${wonS(r.amount)}</div>
                   ${r.status === '입실'
@@ -566,13 +566,7 @@
       ];
       const sum = rows.reduce((a, r) => a + (segName === '입금' ? r.amount : r.paid || 0), 0);
       const isRefund = segName === '환불';
-      return `<div class="kpi-grid" style="margin-bottom:4px">
-        ${kpi({ label: segName + ' 대상', value: rows.length, suffix: '건' })}
-        ${kpi({ label: isRefund ? '환불 예정액' : '금액 합계', value: sum, suffix: '원' })}
-        ${kpi({ label: '오늘 마감', value: DB.today.pending.length, suffix: '건', delta: '18:00 마감' })}
-        ${kpi({ label: '자동취소 예정', value: 2, suffix: '건', delta: '오늘 23:00', deltaType: 'down' })}
-      </div>
-      <section class="card">
+      return `<section class="card">
         <div class="toolbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
           ${seg('paySeg', labels, segName)}
           <span style="flex:1"></span>
