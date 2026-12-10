@@ -353,7 +353,18 @@
             <option>전체 사이트</option>${openSites.map((s) => '<option>' + s.name + '</option>').join('')}
           </select>
         </div>
-        <div class="table-wrap"><table class="tbl"><thead><tr>
+        <div class="mobile-only">
+          ${rows.map((r) => `<div class="m-card">
+            <div class="m-row"><span class="m-name">${esc(r.name)}</span><span class="m-sub">${esc(r.siteName)} ${esc(r.room)}</span><span class="m-amount">${wonS(isRefund ? r.paid : r.amount)}</span></div>
+            <div class="m-row"><span class="m-sub">${dShort(r.checkin)}~${dShort(r.checkout)} · ${r.nights}박 · ${r.people}인</span><span style="margin-left:auto">${statusBadge(r.status)}</span></div>
+            <div class="m-actions">
+              ${r.status === '입금대기' ? `<button class="btn btn-soft btn-sm" data-act="pay-confirm" data-id="${r.id}">입금확인</button>` : ''}
+              ${r.status === '환불대기' ? `<button class="btn btn-soft btn-sm" data-act="refund-confirm" data-id="${r.id}">환불완료</button>` : ''}
+              <button class="btn btn-ghost btn-sm" data-act="open-res" data-id="${r.id}">상세</button>
+            </div>
+          </div>`).join('')}
+        </div>
+        <div class="table-wrap desktop-only"><table class="tbl"><thead><tr>
           <th style="width:34px"><input type="checkbox" data-act="check-all" style="accent-color:var(--orange)"></th>
           <th>예약자</th><th>사이트</th><th>숙박</th><th class="right">금액</th><th>상태</th><th>채널</th><th></th>
         </tr></thead><tbody>

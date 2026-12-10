@@ -539,3 +539,19 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;line-height:1.55;fo
   .brand-mark{width:28px;height:28px}
   .avatar{width:34px;height:34px;font-size:.8rem}
 }
+
+/* mobile-only list rendering */
+.mobile-only{display:none}
+@media (max-width:768px){
+  .mobile-only{display:flex;flex-direction:column;gap:10px}
+  .desktop-only{display:none !important}
+  .camp-switch{display:none}
+  .topbar .search-btn{width:34px}
+  .m-card{border:1px solid var(--line);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:8px;background:#fff}
+  .m-row{display:flex;align-items:center;gap:8px}
+  .m-name{font-weight:800;font-size:.92rem}
+  .m-sub{color:var(--muted);font-size:.76rem;font-weight:600}
+  .m-amount{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
+  .m-actions{display:flex;gap:8px}
+  .m-actions .btn{flex:1;height:36px}
+}

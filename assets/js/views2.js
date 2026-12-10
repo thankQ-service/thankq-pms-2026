@@ -424,7 +424,12 @@
           <span style="flex:1"></span>
           <input class="input" style="max-width:220px;height:38px" placeholder="이름·닉네임·휴대폰" data-search>
         </div>
-        <div class="table-wrap"><table class="tbl"><thead><tr><th>캠퍼</th><th>분류</th><th>휴대폰</th><th class="right">예약</th><th class="right">누적 금액</th><th>등록일</th><th></th></tr></thead><tbody>
+        <div class="mobile-only">
+          ${list.map((c) => `<div class="m-card"><div class="m-row"><span class="m-name">${esc(c.name)}</span><span class="m-sub">${esc(c.nick)}</span><span style="margin-left:auto">${c.grp === 'VIP' ? badge('VIP', 'vip') : c.grp === '블랙' ? badge('블랙', 'black') : badge('일반', 'off')}</span></div>
+            <div class="m-row"><span class="m-sub">${c.phone} · ${c.cnt}건</span><span class="m-amount">${wonS(c.sum)}</span></div>
+            <div class="m-actions"><button class="btn btn-ghost btn-sm" data-act="open-camper" data-name="${esc(c.name)}">상세 보기</button></div></div>`).join('')}
+        </div>
+        <div class="table-wrap desktop-only"><table class="tbl"><thead><tr><th>캠퍼</th><th>분류</th><th>휴대폰</th><th class="right">예약</th><th class="right">누적 금액</th><th>등록일</th><th></th></tr></thead><tbody>
           ${list.map((c) => `<tr data-row="${esc(c.name + c.nick + c.phone)}"><td><div class="strong">${esc(c.name)}</div><div class="tiny muted">${esc(c.nick)}</div></td><td>${c.grp === 'VIP' ? badge('VIP', 'vip') : c.grp === '블랙' ? badge('블랙', 'black') : badge('일반', 'off')}</td><td class="num">${c.phone}</td><td class="right">${c.cnt}건</td><td class="right strong">${wonS(c.sum)}</td><td class="muted">${dFull(c.reg)}</td><td class="right"><button class="btn btn-ghost btn-sm" data-act="open-camper" data-name="${esc(c.name)}">상세</button></td></tr>`).join('')}
         </tbody></table></div>
         <div class="tiny muted" style="margin-top:10px">총 <b data-count-rows>${list.length}</b>명 표시 · 전체 17,121명 중 최근 12명</div>
