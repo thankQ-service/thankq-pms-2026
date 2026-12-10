@@ -808,7 +808,7 @@
       kicker: '예약 상세 · ' + r.channel, title: r.name + ' · ' + r.siteName,
       body: `<div style="display:flex;align-items:center;gap:8px">${statusBadge(r.status)}<span class="tiny muted">${r.no}</span></div>
         <div class="stat-row" style="margin-top:12px"><div class="stat"><div class="sl">결제 금액</div><div class="sv">${wonS(r.amount)}</div></div><div class="stat soft-o"><div class="sl">숙박</div><div class="sv">${r.nights}박</div></div></div>
-        <dl class="kv"><dt>연락처</dt><dd>${r.phone}</dd><dt>사이트</dt><dd>${esc(r.room)}</dd><dt>기간</dt><dd>${dFull(r.checkin)} ~ ${dFull(r.checkout)}</dd><dt>인원</dt><dd>성인 기준 ${r.people}인 · 차량 ${r.car}대</dd><dt>결제수단</dt><dd>${esc(r.method)}</dd><dt>신청일</dt><dd>${dFull(r.reqAt)}</dd><dt>메모</dt><dd>${esc(r.memo || '-')}</dd></dl>
+        <dl class="kv"><dt>연락처</dt><dd>${r.phone}</dd><dt>사이트</dt><dd>${esc(r.siteName)} ${esc(r.room)}</dd><dt>기간</dt><dd>${dFull(r.checkin)} ~ ${dFull(r.checkout)}</dd><dt>인원</dt><dd>성인 기준 ${r.people}인 · 차량 ${r.car}대</dd><dt>결제수단</dt><dd>${esc(r.method)}</dd><dt>신청일</dt><dd>${dFull(r.reqAt)}</dd><dt>메모</dt><dd>${esc(r.memo || '-')}</dd></dl>
         <div class="divider"></div>
         <div class="tiny" style="font-weight:800;color:var(--muted);margin-bottom:8px">할인 · 요금 내역</div>
         <div class="kv"><dt>기본 요금</dt><dd>${wonS(r.amount)}</dd><dt>쿠폰</dt><dd>0원</dd><dt>적립금</dt><dd>0원</dd><dt>결제</dt><dd>${wonS(r.paid)}</dd></div>`,

@@ -59,7 +59,7 @@
       phone: '010-' + int(2000, 9999) + '-' + int(1000, 9999),
       siteId: o.siteId,
       siteName: site.name,
-      room: site.name + ' ' + int(1, site.rooms) + '번',
+      room: int(1, site.rooms) + '번',
       checkin: o.checkin,
       checkout: o.checkout || addDays(o.checkin, nights),
       nights: nights,

@@ -534,7 +534,7 @@
     T.openDrawer({
       kicker: '추가신청', title: '현장 옵션 신청 등록',
       body: `<div class="form-grid">
-        <div class="field full"><label>예약 선택</label><select class="select">${DB.today.arrive.slice(0, 8).map((r) => '<option>' + r.name + ' · ' + r.room + '</option>').join('')}</select></div>
+        <div class="field full"><label>예약 선택</label><select class="select">${DB.today.arrive.slice(0, 8).map((r) => '<option>' + r.name + ' · ' + r.siteName + ' ' + r.room + '</option>').join('')}</select></div>
         <div class="field"><label>옵션</label><select class="select" id="exItem">${DB.options.map((o) => '<option data-fee="' + o.fee + '">' + o.name + ' (' + wonS(o.fee) + ')</option>').join('')}</select></div>
         <div class="field"><label>수량</label><div class="stepper"><button data-step="-1">−</button><input id="exQty" value="1"><button data-step="1">+</button></div></div>
         <div class="field full"><label>메모</label><input class="input" placeholder="현장 전달사항"></div>
@@ -551,7 +551,7 @@
     const fee = parseInt(sel.selectedOptions[0].getAttribute('data-fee') || '0', 10);
     const qty = parseInt($('#exQty').value || '1', 10);
     const r = DB.today.arrive[0];
-    DB.extras.unshift({ id: 'E' + Date.now(), name: r.name, siteName: r.room, item: sel.value.split(' (')[0], qty, amount: fee * qty, date: DB.TODAY, status: '접수' });
+    DB.extras.unshift({ id: 'E' + Date.now(), name: r.name, siteName: r.siteName + ' ' + r.room, item: sel.value.split(' (')[0], qty, amount: fee * qty, date: DB.TODAY, status: '접수' });
     T.closeDrawer(); T.toast('추가신청을 등록했습니다.'); T.render();
   };
   T.actions['open-longstay'] = () => {
@@ -608,7 +608,7 @@
 
         <section class="span-7 card"><div class="card-head"><h2>오늘 입실 현황</h2><span class="spacer"></span><span class="badge ok">${done} / ${arr.length}</span></div>
           <div class="table-wrap"><table class="tbl tbl-compact"><thead><tr><th>예약자</th><th>사이트</th><th>입실</th><th>상태</th><th></th></tr></thead><tbody>
-          ${arr.map((r) => '<tr><td class="strong">' + esc(r.name) + '<div class="tiny muted">' + r.phone + '</div></td><td>' + esc(r.room) + '</td><td>' + r.people + '인 · ' + dShort(r.checkin) + '</td><td>' + (r.status === '입실' ? badge('입실완료', 'ok') : badge('대기', 'wait')) + '</td><td class="right"><button class="btn btn-ghost btn-sm" data-act="checkin-one" data-id="' + r.id + '">' + (r.status === '입실' ? '완료' : '입실') + '</button></td></tr>').join('')}
+          ${arr.map((r) => '<tr><td class="strong">' + esc(r.name) + '<div class="tiny muted">' + r.phone + '</div></td><td>' + esc(r.siteName) + ' ' + esc(r.room) + '</td><td>' + r.people + '인 · ' + dShort(r.checkin) + '</td><td>' + (r.status === '입실' ? badge('입실완료', 'ok') : badge('대기', 'wait')) + '</td><td class="right"><button class="btn btn-ghost btn-sm" data-act="checkin-one" data-id="' + r.id + '">' + (r.status === '입실' ? '완료' : '입실') + '</button></td></tr>').join('')}
           </tbody></table></div>
         </section>
 
