@@ -526,3 +526,16 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;line-height:1.55;fo
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
 }
+
+/* mobile header refinement */
+.camp-switch{white-space:nowrap}
+.camp-switch .camp-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:768px){
+  .topbar{gap:6px;padding:0 10px}
+  .camp-switch{max-width:118px;padding:0 8px;gap:6px}
+  .camp-switch .camp-name{max-width:66px}
+  .camp-switch .dot{display:none}
+  .pill-btn{width:34px}
+  .brand-mark{width:28px;height:28px}
+  .avatar{width:34px;height:34px;font-size:.8rem}
+}
