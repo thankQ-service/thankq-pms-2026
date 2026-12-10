@@ -714,6 +714,7 @@ button:focus-visible,a:focus-visible,.input:focus-visible,.select:focus-visible{
   .nh-title{font-size:1.16rem}
   .nh-sum{font-size:.82rem}
   .nh-grid{grid-template-columns:1fr;margin-top:16px}
+  .nh-grid .nh-item:nth-child(n+3){display:none}
   .nh-item .s{-webkit-line-clamp:3}
   .flow{grid-template-columns:1fr 1fr;gap:9px}
   .flow-step{padding:12px 13px;border-radius:16px}
