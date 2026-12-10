@@ -170,6 +170,8 @@ svg{display:block}
 .kpi .k-delta.down{color:var(--danger);background:var(--danger-soft)}
 .kpi .k-delta.flat{color:var(--muted);background:var(--line-2)}
 .kpi .spark{position:absolute;right:12px;bottom:10px;width:76px;height:34px;opacity:.85}
+.task-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media (max-width:768px){.task-grid{grid-template-columns:repeat(3,1fr)}}
 .kpi.hero{background:linear-gradient(150deg,#0F1729,#1D2B47 60%,#22314f);color:#fff;border:0}
 .kpi.hero .k-label{color:#AFC0DA}
 .kpi.hero .k-value{font-size:1.95rem}

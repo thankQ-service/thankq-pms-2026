@@ -84,7 +84,7 @@
             <span class="spacer"></span>
             <span class="badge" style="background:rgba(255,255,255,.12);color:#fff">5건 · 3분이면 끝</span>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+          <div class="task-grid">
             ${tasks.map((x) => `<button data-act="today-task" data-k="${x.k}" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px 12px;text-align:left;color:#fff;transition:.2s" onmouseover="this.style.background='rgba(255,107,0,.22)'" onmouseout="this.style.background='rgba(255,255,255,.07)'">
               <div style="font-size:1.05rem">${x.icon}</div>
               <div style="font-size:1.5rem;font-weight:800;letter-spacing:-.03em;margin-top:6px" class="num">${x.n}</div>
@@ -127,6 +127,11 @@
           <div class="card-head"><h2>Q머니</h2><span class="spacer"></span><span class="badge ${DB.qmoney.balance < 0 ? 'danger' : 'ok'}">${DB.qmoney.balance < 0 ? '충전 필요' : '정상'}</span></div>
           <div style="font-size:1.9rem;font-weight:800;letter-spacing:-.03em;color:${DB.qmoney.balance < 0 ? '#B42318' : '#101828'}">${wonS(DB.qmoney.balance)}</div>
           <p class="tiny muted">문자·광고 발송에 쓰는 충전금이에요.</p>
+          <div class="stat-row" style="margin-top:4px">
+            <div class="stat"><div class="sl">이번 달 문자</div><div class="sv">234건</div></div>
+            <div class="stat"><div class="sl">사용 금액</div><div class="sv">5,850원</div></div>
+          </div>
+          <div class="progress" style="margin-top:2px"><i style="width:18%"></i></div>
           <div style="display:flex;gap:8px;margin-top:auto">
             <button class="btn btn-primary btn-sm btn-block" data-act="charge-qmoney">충전</button>
             <button class="btn btn-ghost btn-sm btn-block" data-go="#/sales/qmoney">내역</button>
@@ -205,7 +210,7 @@
     for (let d = 1; d <= days; d++) {
       cells.push({ date: ym + '-' + String(d).padStart(2, '0'), day: d, dim: false });
     }
-    while (cells.length % 7 !== 0) cells.push({ date: '', day: cells.length, dim: true });
+    while (cells.length % 7 !== 0) cells.push({ date: '', day: '', dim: true });
     const head = ['월', '화', '수', '목', '금', '토', '일'].map((d, i) =>
       '<span class="' + (i === 5 ? 'sat' : i === 6 ? 'sun' : '') + '">' + d + '</span>').join('');
     return '<div class="cal-head">' + head + '</div><div class="cal">' +
