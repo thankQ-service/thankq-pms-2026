@@ -217,6 +217,7 @@ window.TQ = (function () {
     const foot = $('#drawerFoot');
     foot.innerHTML = o.foot || '';
     foot.style.display = o.foot ? 'flex' : 'none';
+    d.removeAttribute('inert');
     d.classList.add('open');
     d.setAttribute('aria-hidden', 'false');
     $('#scrim').hidden = false;
@@ -228,6 +229,8 @@ window.TQ = (function () {
   }
   function closeDrawer() {
     const d = $('#drawer');
+    if (document.activeElement && d.contains(document.activeElement)) document.activeElement.blur();
+    d.setAttribute('inert', '');
     d.classList.remove('open');
     d.setAttribute('aria-hidden', 'true');
     const sc = $('#scrim');
