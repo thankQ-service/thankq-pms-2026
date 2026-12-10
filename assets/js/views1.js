@@ -251,7 +251,7 @@
             const used = reservationsOn(c.date, s.id).length + blocksOn(c.date, s.id).length;
             const pct = Math.min(100, Math.round(used / s.rooms * 100));
             const hi = pct >= 95 ? ' hi' : '';
-            return '<div class="sb"><span class="nm">' + s.name.replace('사이트', 'S').replace('카라반', 'C') + '</span><span class="bar"><i class="' + (hi ? 'hi' : '') + '" style="width:' + Math.max(4, pct) + '%"></i></span><span class="p">' + used + '</span></div>';
+            return '<div class="sb"><span class="nm">' + s.name.replace('사이트', 'S').replace('카라반', 'C') + '</span><span class="bar"><i class="' + (hi ? 'hi' : '') + '" style="width:' + (used === 0 ? 0 : Math.max(8, pct)) + '%"></i></span><span class="p">' + used + '</span></div>';
           }).join('');
           const total = openSites.reduce((a, s) => a + reservationsOn(c.date, s.id).length, 0);
           const blk = DB.blocks.filter((b) => b.date === c.date).length;
